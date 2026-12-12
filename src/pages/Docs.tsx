@@ -1,3 +1,4 @@
+import { docsRequireLogin } from '@/features/docs/access'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -28,7 +29,7 @@ const capabilities = [
   {
     icon: ClipboardList,
     title: 'Escolher o modelo',
-    text: 'Use uma estrutura documental planejada para organizar cada etapa do relatório.',
+    text: 'Comece pela ficha rápida e acrescente detalhes técnicos quando precisar.',
   },
   {
     icon: PencilRuler,
@@ -42,8 +43,8 @@ const capabilities = [
   },
   {
     icon: BarChart3,
-    title: 'Gerar gráficos',
-    text: 'Transforme conjuntos de medição em visuais claros para apoiar a leitura técnica.',
+    title: 'Conferir espessuras',
+    text: 'Compare cada leitura à referência indicada pelo profissional.',
   },
   {
     icon: ImagePlus,
@@ -57,8 +58,8 @@ const capabilities = [
   },
   {
     icon: FileDown,
-    title: 'Exportar Word e PDF',
-    text: 'Gere uma entrega editável ou pronta para distribuição, conforme o fluxo planejado.',
+    title: 'Exportar PDF e Word',
+    text: 'Baixe o rascunho editável e gere PDF ou Word no próprio navegador.',
   },
 ]
 
@@ -67,27 +68,19 @@ export default function Docs() {
     <>
       <Seo
         title="INSPRESSÃO Docs"
-        description="Gerador planejado para relatórios profissionais de inspeção com processamento local e exportação Word/PDF."
+        description="Gerador para relatórios profissionais de inspeção com processamento local e exportação PDF e Word."
         path="/docs"
       />
       <PageHero
         overline="INSPRESSÃO Docs"
         title="Do campo ao relatório, com mais método e menos retrabalho."
-        description="Uma ferramenta planejada para conduzir a organização de dados, medições, gráficos, evidências e revisão de relatórios técnicos profissionais."
+        description="Uma ferramenta para conduzir a organização de dados, medições, evidências e revisão de relatórios técnicos profissionais."
         actions={
           <>
             <Button asChild size="lg" className="bg-orange text-white hover:bg-orange-dark">
               <Link to="/docs/gerador">
                 Abrir o gerador <ArrowRight className="ml-2 size-4" />
               </Link>
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="border-white/40 bg-white/5 text-white hover:bg-white/10 hover:text-white"
-            >
-              <Link to="/cadastrar">Criar conta</Link>
             </Button>
             <Button
               asChild
@@ -103,7 +96,9 @@ export default function Docs() {
           <div className="relative mx-auto max-w-md rounded-3xl border border-white/15 bg-white/5 p-7 backdrop-blur">
             <div className="flex items-center justify-between">
               <span className="rounded-lg bg-orange px-3 py-1 text-xs font-bold">PRÉVIA</span>
-              <span className="text-xs text-slate-400">Produto em desenvolvimento</span>
+              <span className="text-xs text-slate-400">
+                {docsRequireLogin ? 'Acesso com login' : 'Acesso temporário sem cadastro'}
+              </span>
             </div>
             <div className="mt-7 rounded-2xl bg-white p-5 text-navy">
               <p className="text-xs font-bold uppercase tracking-widest text-petrol">
@@ -136,7 +131,7 @@ export default function Docs() {
         <div className="container-industrial">
           <SectionHeading
             overline="Fluxo completo"
-            title="Capacidades planejadas"
+            title="Ferramentas do gerador"
             description="Cada recurso foi organizado para apoiar o trabalho técnico, sem substituir a análise, o julgamento e a responsabilidade do profissional."
           />
           <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
@@ -159,12 +154,11 @@ export default function Docs() {
           <div>
             <p className="overline text-orange-200">Privacidade desde a arquitetura</p>
             <h2 className="mt-2 font-display text-2xl font-bold md:text-3xl">
-              Processamento 100% local, sem armazenamento em nuvem.
+              O relatório é processado no seu navegador.
             </h2>
             <p className="mt-3 max-w-3xl leading-7 text-cyan-50">
-              Os dados industriais do Docs serão processados no navegador, mantidos temporariamente
-              em memória e descartados ao encerrar a sessão. Um rascunho local só será criado por
-              ação explícita do usuário.
+              Os dados da inspeção ficam temporariamente em memória e descartados ao encerrar a
+              sessão. Um rascunho local só será criado por ação explícita do usuário.
             </p>
           </div>
           <LockKeyhole className="hidden size-10 text-orange-200 lg:block" />
@@ -176,7 +170,7 @@ export default function Docs() {
           <SectionHeading
             overline="Escopo inicial"
             title="Classes de equipamento"
-            description="O desenvolvimento será liberado por classe, com indicação transparente do que ainda não estiver disponível."
+            description="Selecione a classe e documente o enquadramento com o profissional habilitado."
           />
           <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
             {['Vasos de pressão', 'Caldeiras', 'Tubulações', 'Tanques metálicos'].map(
@@ -190,13 +184,12 @@ export default function Docs() {
                       variant={index === 0 ? 'secondary' : 'outline'}
                       className={index === 0 ? 'bg-petrol/10 text-petrol' : ''}
                     >
-                      {index === 0 ? 'Planejado primeiro' : 'Em breve'}
+                      Modelo local
                     </Badge>
                   </div>
                   <h3 className="mt-6 font-display text-xl font-bold text-navy">{name}</h3>
                   <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                    Modelo e campos específicos serão disponibilizados após validação da estrutura
-                    técnica.
+                    Campos por classe, mapa de pontos e evidências.
                   </p>
                 </article>
               ),
@@ -207,14 +200,18 @@ export default function Docs() {
 
       <section className="section-space bg-white">
         <div className="container-industrial">
-          <SectionHeading overline="Cinco etapas" title="Como será o fluxo de uso" align="center" />
+          <SectionHeading
+            overline="Cinco etapas"
+            title="Como funciona o fluxo de uso"
+            align="center"
+          />
           <ol className="mx-auto mt-12 grid max-w-6xl gap-4 md:grid-cols-5" role="list">
             {[
               'Selecionar equipamento',
               'Preencher dados',
               'Registrar medições',
               'Revisar conteúdo',
-              'Exportar Word/PDF',
+              'Exportar PDF e Word',
             ].map((step, index) => (
               <li key={step} className="relative rounded-2xl border bg-card p-5">
                 <span className="grid size-9 place-items-center rounded-full bg-orange font-bold text-white">
@@ -231,10 +228,11 @@ export default function Docs() {
             <div className="flex gap-4">
               <Check className="mt-1 size-5 shrink-0 text-petrol" />
               <p className="leading-7 text-graphite">
-                <strong>Transparência de fase:</strong> a estrutura do gerador já está disponível
-                para usuários autenticados em <strong>/docs/gerador</strong>, com navegação pelas
-                oito etapas e dados mantidos apenas em memória. Os módulos técnicos completos de
-                vasos de pressão serão liberados nas próximas fases.
+                {docsRequireLogin
+                  ? 'Entre para abrir o gerador.'
+                  : 'Durante a prévia, você pode gerar relatórios sem usuário ou senha.'}{' '}
+                Os dados da inspeção ficam na memória do navegador. Baixe o rascunho antes de sair.
+                Os cálculos e o parecer precisam de revisão profissional.
               </p>
             </div>
           </div>
@@ -248,7 +246,7 @@ export default function Docs() {
               Prepare-se para uma nova rotina documental.
             </h2>
             <p className="mt-3 text-slate-300">
-              Crie sua conta para acessar a plataforma quando os recursos forem liberados.
+              Abra a ficha, registre as medições e baixe o relatório em PDF ou Word.
             </p>
           </div>
           <Button asChild size="lg" className="bg-orange text-white hover:bg-orange-dark">

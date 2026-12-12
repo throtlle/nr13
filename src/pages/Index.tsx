@@ -260,7 +260,7 @@ export default function Index() {
                 variant="outline"
                 className="border-white/40 bg-white/5 text-white hover:bg-white/10 hover:text-white"
               >
-                <Link to="/docs">Criar relatório técnico</Link>
+                <Link to="/docs/gerador">Criar relatório técnico</Link>
               </Button>
             </div>
             <ul
@@ -446,7 +446,7 @@ export default function Index() {
               variant="outline"
               className="border-white/40 bg-white/5 text-white hover:text-white"
             >
-              <Link to="/docs">Gerar relatório</Link>
+              <Link to="/docs/gerador">Gerar relatório</Link>
             </Button>
           </div>
         </div>

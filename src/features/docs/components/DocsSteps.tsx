@@ -15,7 +15,6 @@ export function DocsSteps({ currentStep, onSelect }: DocsStepsProps) {
       <ol className="space-y-1">
         {DOCS_STEPS.map((step) => {
           const isCurrent = step.id === currentStep
-          const isDone = step.id < currentStep
           return (
             <li key={step.id}>
               <button
@@ -32,14 +31,11 @@ export function DocsSteps({ currentStep, onSelect }: DocsStepsProps) {
                 <span
                   className={cn(
                     'grid size-7 shrink-0 place-items-center rounded-full border text-xs font-bold',
-                    isDone ? 'border-petrol bg-petrol/15 text-petrol' : null,
                     isCurrent ? 'border-petrol bg-petrol text-white' : null,
-                    !isCurrent && !isDone
-                      ? 'border-border bg-background text-muted-foreground'
-                      : null,
+                    !isCurrent ? 'border-border bg-background text-muted-foreground' : null,
                   )}
                 >
-                  {isDone ? <Check aria-hidden="true" className="size-4" /> : step.id}
+                  {step.id}
                 </span>
                 <span className="min-w-0">
                   <span className="block text-sm font-medium leading-5">{step.short}</span>
@@ -82,7 +78,7 @@ export function DocsHeader({
       />
       <div className="container-industrial relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0 flex-1">
-          <p className="overline text-orange">INSPRESSÃO Docs — VASOS DE PRESSÃO</p>
+          <p className="overline text-orange">INSPRESSÃO Docs · Inspeções</p>
           {editingName ? (
             <div className="mt-4 flex max-w-xl items-center gap-2">
               <label htmlFor="document-name" className="sr-only">

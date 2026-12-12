@@ -1,0 +1,418 @@
+import type { Values } from './types'
+export const vessel = 'Vaso de pressão'
+export const local = [
+  'Posição X (%)',
+  'Posição Y (%)',
+  'Leitura anterior (mm)',
+  'Intervalo comparável (anos)',
+  'Taxa histórica validada (mm/ano)',
+]
+export const component = 'Modelo de cálculo'
+export const shell = 'Costado cilíndrico • UG-27'
+export const head = 'Tampo elipsoidal 2:1 • UG-32'
+export const pipe = 'Tubo reto • B31.3'
+export const boiler = 'Cilindro sob pressão interna • PG-27.2.2'
+export const tank = 'Anel completo • API 653'
+export const methods: Record<string, string[]> = {
+  [vessel]: [shell, head],
+  Tubulação: [pipe],
+  Caldeira: [boiler],
+  'Tanque metálico': [tank],
+}
+export const geo = [
+  'P local de projeto (MPa)',
+  'D interno corroído (mm)',
+  'S admissível (MPa)',
+  'E longitudinal',
+  'E circunferencial',
+  'Reserva futura (mm)',
+]
+export const params: Record<string, string[]> = {
+  [vessel]: [
+    'Pressão máxima de operação em módulo (MPa)',
+    'Diâmetro interno de enquadramento (mm)',
+    ...geo,
+    'E do tampo',
+  ],
+  Tubulação: [
+    geo[0],
+    'D externo (mm)',
+    geo[2],
+    'E de qualidade',
+    'W de solda',
+    'Y do código',
+    geo[5],
+  ],
+  Caldeira: [
+    'Pressão de operação (kPa)',
+    'Volume (L)',
+    'Vazão de água (kg/h)',
+    'Entalpia de entrada (kJ/kg)',
+    'Entalpia de saída (kJ/kg)',
+    geo[0],
+    'D externo (mm)',
+    geo[2],
+    'E de qualidade',
+    'Y do código',
+    geo[5],
+  ],
+  'Tanque metálico': [
+    'Massa específica (kg/m³)',
+    'Altura líquida acima do ponto (m)',
+    'D nominal do tanque (m)',
+    'H de projeto acima da base do anel (m)',
+    'Densidade relativa G',
+    geo[2],
+    'E de qualidade',
+    geo[5],
+  ],
+}
+export const n = (s?: string) =>
+  /^\d+([.,]\d+)?$/.test(s?.trim() ?? '') ? Number(s!.trim().replace(',', '.')) : NaN
+export const fmt = (x: number) =>
+  x.toLocaleString('pt-BR', { maximumFractionDigits: 6, useGrouping: false })
+const pos = (v: number) => Number.isFinite(v) && v > 0
+const factor = (v: number) => pos(v) && v <= 1
+export function equipment(f: Values) {
+  const type = f.Equipamento,
+    v = params[type]?.map((k) => n(f[k])) ?? []
+  if (type === vessel) {
+    const p = v[0],
+      vol = n(f['Volume (m³)'])
+    if (!pos(p) || !pos(vol) || !pos(p * vol))
+      return 'Para obter P×V, informe pressão máxima de operação em MPa e volume em m³.'
+    const pv = Number((p * vol).toPrecision(14))
+    const fluid = f['Classe do fluido']?.trim().toUpperCase()
+    const intro =
+      'NR-13 • 13.2.1 e 13.5.1.1.3, tabela 1 (2022). P×V = ' +
+      fmt(p) +
+      ' × ' +
+      fmt(vol) +
+      ' = ' +
+      fmt(pv) +
+      ' MPa·m³ (' +
+      fmt(pv * 1000) +
+      ' kPa·m³). '
+    if (!/^[ABCD]$/.test(fluid || '') || !pos(v[1]))
+      return intro + 'Confirmar classe A–D e diâmetro.'
+    if (v[1] < 150 || (fluid !== 'A' && pv <= 0.008))
+      return intro + 'Fora do critério dimensional ou de P×V. Conferir 13.2.'
+    if ([1, 2.5, 30, 100].includes(pv))
+      return intro + 'Valor de fronteira • conferir retificação antes de classificar.'
+    const group = pv > 100 ? 1 : pv > 30 ? 2 : pv > 2.5 ? 3 : pv > 1 ? 4 : 5
+    const row = { A: 'I I II III III', B: 'I II III IV IV', C: 'I II III IV V', D: 'II III IV V V' }
+    const cat = row[fluid].split(' ')[group - 1]
+    return (
+      intro +
+      'Classe ' +
+      fluid +
+      ', grupo ' +
+      group +
+      ', categoria preliminar ' +
+      cat +
+      '. Confirmar exclusões de 13.2.2 e vigência.'
+    )
+  }
+  if (type === 'Caldeira') {
+    const [p, vol, m, h1, h2] = v
+    const label =
+      !pos(p) || !pos(vol)
+        ? 'Conferir pressão e volume.'
+        : p <= 60 || vol < 100
+          ? 'Fora do critério de pressão ou volume.'
+          : 'Categoria preliminar ' + (p >= 1960 ? 'A' : 'B') + '.'
+    return (
+      'NR-13 • 13.2 e 13.4.1.1 (2022). ' +
+      label +
+      ([m, h1, h2].every(pos) && h2 > h1
+        ? ' Potência útil sem purga = ' +
+          fmt(m) +
+          ' × (' +
+          fmt(h2) +
+          ' − ' +
+          fmt(h1) +
+          ') / 3600 = ' +
+          fmt((m * (h2 - h1)) / 3600) +
+          ' kW.'
+        : '')
+    )
+  }
+  if (type === 'Tanque metálico' && v.every(pos))
+    return (
+      'Carga hidrostática = ρgh = ' +
+      fmt(v[0]) +
+      ' × 9,80665 × ' +
+      fmt(v[1]) +
+      ' / 1000 = ' +
+      fmt((v[0] * 9.80665 * v[1]) / 1000) +
+      ' kPa. Exclui pressão do espaço de vapor.'
+    )
+  return ''
+}
+export function point(f: Values, r: Values, index: number) {
+  const id = r['ID do ponto']?.trim() || '#' + (index + 1)
+  const read = n(r['Medida (mm)']),
+    manual = n(r['Mínima de referência (mm)'])
+  const method = r[component]
+  const lines: string[] = [],
+    alerts: string[] = []
+  let calculated = NaN
+  if (!pos(read)) alerts.push('Leitura ausente ou inválida')
+  if (method && method !== 'Memorial externo') {
+    const tube = method === pipe && f.Equipamento === 'Tubulação'
+    const cap = method === head && f.Equipamento === vessel
+    const cyl = method === shell && f.Equipamento === vessel
+    const [p, d, s, el, b, c] = geo.map((k) => n(f[k]))
+    const e = cap ? n(f['E do tampo']) : el
+    const [, , , et, w, y] = params.Tubulação.map((k) => n(f[k]))
+    const R = d / 2,
+      D = n(f['D externo (mm)']),
+      t = read - c
+    const basic = pos(read) && pos(p) && pos(s) && Number.isFinite(c) && c >= 0 && t > 0
+    if (
+      method === boiler &&
+      f.Equipamento === 'Caldeira' &&
+      basic &&
+      pos(D) &&
+      D > 127 &&
+      factor(et) &&
+      y >= 0 &&
+      y <= 1 &&
+      t < D / 6 &&
+      p / (2 * (s * et + p * y)) < 1 / 6
+    ) {
+      calculated = (p * D) / (2 * (s * et + p * y)) + c
+      lines.push(
+        'ASME I PG-27.2.2 • cilindro sob pressão interna. PD/[2(SE + yP)] = ' +
+          fmt(p) +
+          ' × ' +
+          fmt(D) +
+          ' / [2 × (' +
+          fmt(s) +
+          ' × ' +
+          fmt(et) +
+          ' + ' +
+          fmt(y) +
+          ' × ' +
+          fmt(p) +
+          ')] = ' +
+          fmt(calculated - c) +
+          ' mm. Reserva representa C total. Exclui espelhos, fornalhas e feixes.',
+      )
+    } else if (
+      method === tank &&
+      f.Equipamento === 'Tanque metálico' &&
+      pos(read) &&
+      pos(s) &&
+      factor(et) &&
+      c >= 0 &&
+      Number.isFinite(c)
+    ) {
+      const [, , diam, h, g] = params['Tanque metálico'].map((k) => n(f[k]))
+      if (pos(diam) && pos(h) && h > 0.3 && pos(g)) {
+        calculated = (4.9 * diam * (h - 0.3) * g) / (s * et) + c
+        lines.push(
+          'API 653 §4.3 • anel completo. 4,9D(H − 0,3)G/(SE) = 4,9 × ' +
+            fmt(diam) +
+            ' × (' +
+            fmt(h) +
+            ' − 0,3) × ' +
+            fmt(g) +
+            ' / (' +
+            fmt(s) +
+            ' × ' +
+            fmt(et) +
+            ') = ' +
+            fmt(calculated - c) +
+            ' mm. Conferir mínimos, perdas locais e cargas adicionais.',
+        )
+      } else alerts.push('Conferir diâmetro, altura acima de 0,3 m e densidade relativa')
+    } else if (
+      basic &&
+      cyl &&
+      pos(d) &&
+      factor(e) &&
+      factor(b) &&
+      p <= 0.385 * s * e &&
+      p <= 1.25 * s * b &&
+      t <= R / 2
+    ) {
+      const hoop = (p * R) / (s * e - 0.6 * p),
+        axial = (p * R) / (2 * s * b + 0.4 * p)
+      calculated = Math.max(hoop, axial) + c
+      const pa = (s * e * t) / (R + 0.6 * t),
+        pb = (2 * s * b * t) / (R - 0.4 * t)
+      lines.push(
+        'ASME VIII-1 UG-27 • R = ' +
+          fmt(R) +
+          ' mm. Circunferencial PR/(SE(L) − 0,6P) = ' +
+          fmt(p) +
+          ' × ' +
+          fmt(R) +
+          ' / (' +
+          fmt(s) +
+          ' × ' +
+          fmt(e) +
+          ' − 0,6 × ' +
+          fmt(p) +
+          ') = ' +
+          fmt(hoop) +
+          ' mm.',
+        'Longitudinal PR/(2SE(C) + 0,4P) = ' +
+          fmt(p) +
+          ' × ' +
+          fmt(R) +
+          ' / (2 × ' +
+          fmt(s) +
+          ' × ' +
+          fmt(b) +
+          ' + 0,4 × ' +
+          fmt(p) +
+          ') = ' +
+          fmt(axial) +
+          ' mm.',
+        't útil = ' +
+          fmt(t) +
+          ' mm. Pressão local teórica min[SE(L)t/(R + 0,6t), 2SE(C)t/(R − 0,4t)] = min(' +
+          fmt(pa) +
+          ', ' +
+          fmt(pb) +
+          ') = ' +
+          fmt(Math.min(pa, pb)) +
+          ' MPa.',
+      )
+    } else if (
+      basic &&
+      cap &&
+      pos(d) &&
+      factor(e) &&
+      2 * s * e > 0.2 * p &&
+      t / d >= 0.002 &&
+      t / d < 0.25 &&
+      p / (2 * s * e - 0.2 * p) >= 0.002 &&
+      p / (2 * s * e - 0.2 * p) < 0.25
+    ) {
+      calculated = (p * d) / (2 * s * e - 0.2 * p) + c
+      lines.push(
+        'ASME VIII-1 UG-32 • PD/(2SE − 0,2P) = ' +
+          fmt(p) +
+          ' × ' +
+          fmt(d) +
+          ' / (2 × ' +
+          fmt(s) +
+          ' × ' +
+          fmt(e) +
+          ' − 0,2 × ' +
+          fmt(p) +
+          ') = ' +
+          fmt(calculated - c) +
+          ' mm. t útil = ' +
+          fmt(t) +
+          ' mm. 2SEt/(D + 0,2t) = ' +
+          fmt((2 * s * e * t) / (d + 0.2 * t)) +
+          ' MPa.',
+      )
+    } else if (
+      basic &&
+      tube &&
+      pos(D) &&
+      factor(et) &&
+      factor(w) &&
+      y >= 0 &&
+      y <= 1 &&
+      p / (s * et) <= 0.385 &&
+      t < D / 6 &&
+      p / (2 * (s * et * w + p * y)) < 1 / 6
+    ) {
+      calculated = (p * D) / (2 * (s * et * w + p * y)) + c
+      lines.push(
+        'ASME B31.3 304.1.2 • PD/[2(SEW + PY)] = ' +
+          fmt(p) +
+          ' × ' +
+          fmt(D) +
+          ' / [2 × (' +
+          fmt(s) +
+          ' × ' +
+          fmt(et) +
+          ' × ' +
+          fmt(w) +
+          ' + ' +
+          fmt(p) +
+          ' × ' +
+          fmt(y) +
+          ')] = ' +
+          fmt(calculated - c) +
+          ' mm.',
+      )
+    } else
+      alerts.push(
+        'Cálculo suspenso • conferir classe, geometria, entradas, reserva e limites do método',
+      )
+    if (pos(calculated))
+      lines.push(
+        'Parcela governante + reserva = ' +
+          fmt(calculated - c) +
+          ' + ' +
+          fmt(c) +
+          ' = ' +
+          fmt(calculated) +
+          ' mm. Parcela isolada. Não determina aptidão nem PMTA global.',
+      )
+  }
+  if (method && method !== 'Memorial externo' && !pos(calculated) && !alerts.length)
+    alerts.push('Cálculo inválido')
+  const limit = Math.max(pos(manual) ? manual : 0, pos(calculated) ? calculated : 0)
+  if (!limit) alerts.push('Sem limite válido')
+  if (r['Mínima de referência (mm)']?.trim() && !pos(manual))
+    alerts.push('Referência documental inválida')
+  let margin = NaN
+  if (limit && pos(read)) {
+    margin = read - limit
+    lines.push(
+      'Margem sobre o maior limite disponível = ' +
+        fmt(read) +
+        ' − ' +
+        fmt(limit) +
+        ' = ' +
+        fmt(margin) +
+        ' mm.',
+    )
+    if (margin <= 1e-9)
+      alerts.push(
+        'Espessura igual ou abaixo da referência • comunicar ao PH e avaliar extensão e condição de operação',
+      )
+    const [prev, years, history] = local.slice(2).map((k) => n(r[k]))
+    if (local.slice(2).some((k) => r[k]?.trim())) {
+      if (!pos(prev) || !pos(years) || (r[local[4]]?.trim() && !pos(history)))
+        alerts.push('Rever campanha anterior, intervalo ou taxa histórica')
+      else {
+        const rate = (prev - read) / years
+        lines.push(
+          'Taxa recente = (' +
+            fmt(prev) +
+            ' − ' +
+            fmt(read) +
+            ') / ' +
+            fmt(years) +
+            ' = ' +
+            fmt(rate) +
+            ' mm/ano.',
+        )
+        const gov = Math.max(rate, pos(history) ? history : 0)
+        if (rate <= 0)
+          alerts.push('Sem perda positiva recente • revisar comparabilidade e incerteza')
+        if (!alerts.length && gov > 0 && margin > 1e-9 && Number.isFinite(margin / gov))
+          lines.push(
+            'Projeção linear até a referência = ' +
+              fmt(margin) +
+              ' / ' +
+              fmt(gov) +
+              ' = ' +
+              fmt(margin / gov) +
+              ' anos. Maior taxa positiva disponível. Não define prazo de inspeção.',
+          )
+      }
+    }
+  }
+  return { id, read, limit, margin, alerts, lines }
+}

@@ -1,88 +1,130 @@
-import { useDocs } from '@/features/docs/DocsContext'
-import { TechnicalField, TechnicalSection } from '@/features/docs/components/TechnicalPrimitives'
-
-/**
- * Conteúdo de cada etapa. Nesta fase as etapas 1 e 2 já têm os primeiros
- * campos reais (que persistem em memória via DocsContext); as demais etapas
- * mostram apenas placeholders honestos — os módulos técnicos completos de
- * VASOS DE PRESSÃO chegam na próxima etapa do projeto.
- */
-export function DocsStepFields({ stepId }: { stepId: number }) {
-  const { state, setStepValue } = useDocs()
-
-  if (stepId === 1) {
-    return (
-      <TechnicalSection
-        title="Equipamento e tipo de inspeção"
-        description="Primeiros campos do relatório. Os demais dados técnicos chegam na próxima etapa."
-      >
-        <div className="grid gap-5 sm:grid-cols-2">
-          <TechnicalField
-            id="eq-class"
-            label="Classe do equipamento"
-            value={state.equipment.equipmentClass}
-            onChange={(value) => setStepValue('equipment', { equipmentClass: value })}
-            placeholder="Ex.: Vaso de pressão"
-            hint="Módulo completo de VASOS DE PRESSÃO em desenvolvimento."
-          />
-          <TechnicalField
-            id="eq-inspection-type"
-            label="Tipo de inspeção"
-            value={state.equipment.inspectionType}
-            onChange={(value) => setStepValue('equipment', { inspectionType: value })}
-            placeholder="Ex.: Inspeção externa"
-            hint="Interna, externa, hidrostática e outras."
-          />
-        </div>
-      </TechnicalSection>
-    )
+import { component, methods } from '../engineering'
+import { useState } from 'react'
+import { toast } from 'sonner'
+import { models } from '../types'
+const choices: Record<string, string[]> = {
+  Equipamento: Object.keys(models),
+  [component]: ['Memorial externo'],
+  'Classe do fluido': ['A', 'B', 'C', 'D'],
+  'Tipo de inspeção': ['Inicial', 'Periódica', 'Extraordinária', 'Complementar'],
+  Situação: ['Satisfatório', 'Insatisfatório', 'Não aplicável', 'Não verificado', 'Inconclusivo'],
+  Modalidade: [
+    'Estanqueidade',
+    'Hidrostático',
+    'Ultrassom',
+    'Visual',
+    'Outro END',
+    'Teste funcional',
+    'Calibração',
+  ],
+}
+export function Fields({
+  keysList,
+  values,
+  change,
+  long = false,
+  asset,
+}: {
+  keysList: string[]
+  values: Record<string, string>
+  change: (k: string, v: string) => void
+  long?: boolean
+  asset?: string
+}) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {keysList.map((k) => {
+        const props = {
+          className:
+            'mt-1 block w-full rounded-lg border border-slate-300 bg-white p-3 font-normal text-base',
+          value: values[k] ?? '',
+          onChange: (e: { target: { value: string } }) => change(k, e.target.value),
+        }
+        const multiline = long || k.length > 32
+        return (
+          <label
+            key={k}
+            className={
+              'min-w-0 text-sm font-semibold text-navy ' + (multiline ? 'sm:col-span-2' : '')
+            }
+          >
+            {k === 'Fim' ? 'Data da inspeção (fim)' : k}
+            {choices[k] ? (
+              <select {...props}>
+                <option value="">Selecionar…</option>
+                {[...choices[k], ...(k === component ? (methods[asset] ?? []) : [])].map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+            ) : multiline ? (
+              <textarea rows={3} {...props} />
+            ) : (
+              <input
+                {...props}
+                autoComplete="off"
+                type={['Início', 'Fim', 'Data de emissão'].includes(k) ? 'date' : 'text'}
+              />
+            )}
+          </label>
+        )
+      })}
+    </div>
+  )
+}
+export function Picture({
+  logo = false,
+  value,
+  change,
+}: {
+  logo?: boolean
+  value?: string
+  change: (url: string) => void
+}) {
+  const [busy, setBusy] = useState(false)
+  async function read(file: File) {
+    setBusy(true)
+    try {
+      if (file.size > 12000000 || !['image/jpeg', 'image/png'].includes(file.type)) throw Error()
+      const image = await createImageBitmap(file)
+      const c = document.createElement('canvas')
+      const scale = Math.min(1, (logo ? 500 : 1400) / Math.max(image.width, image.height))
+      c.width = Math.max(1, Math.round(image.width * scale))
+      c.height = Math.max(1, Math.round(image.height * scale))
+      c.getContext('2d')!.drawImage(image, 0, 0, c.width, c.height)
+      image.close()
+      const url = c.toDataURL(logo ? 'image/png' : 'image/jpeg', 0.82)
+      if (url.length > 2000000) throw Error()
+      change(url)
+    } catch {
+      toast.error('Use uma imagem PNG ou JPEG menor, de até 12 MB.')
+    } finally {
+      setBusy(false)
+    }
   }
-
-  if (stepId === 2) {
-    return (
-      <TechnicalSection
-        title="Identificação do cliente e do equipamento"
-        description="Primeiros campos do relatório. Os demais dados técnicos chegam na próxima etapa."
-      >
-        <div className="grid gap-5 sm:grid-cols-2">
-          <TechnicalField
-            id="id-client"
-            label="Cliente"
-            value={state.identification.clientName}
-            onChange={(value) => setStepValue('identification', { clientName: value })}
-            placeholder="Razão social ou nome fantasia"
-            autoComplete="off"
-          />
-          <TechnicalField
-            id="id-location"
-            label="Unidade / local"
-            value={state.identification.plantLocation}
-            onChange={(value) => setStepValue('identification', { plantLocation: value })}
-            placeholder="Ex.: Unidade Industrial — Planta 2"
-            autoComplete="off"
-          />
-          <TechnicalField
-            id="id-tag"
-            label="Tag do equipamento"
-            value={state.identification.tag}
-            onChange={(value) => setStepValue('identification', { tag: value })}
-            placeholder="Ex.: V-101"
-            autoComplete="off"
-          />
-          <TechnicalField
-            id="id-serial"
-            label="Número de série"
-            value={state.identification.serialNumber}
-            onChange={(value) => setStepValue('identification', { serialNumber: value })}
-            placeholder="Conforme placa do fabricante"
-            autoComplete="off"
-          />
-        </div>
-      </TechnicalSection>
-    )
-  }
-
-  // As demais etapas (3–8) não têm campos nesta fase: o DocsGenerator
-  // renderiza o placeholder estruturado correspondente.
-  return null
+  return (
+    <div className="my-4 rounded-xl border border-dashed p-4">
+      <label className="text-sm font-semibold">
+        {logo ? 'Logotipo da emissora' : 'Fotografia'} · PNG/JPEG até 12 MB
+        <input
+          className="mt-2 block max-w-full"
+          disabled={busy}
+          type="file"
+          accept="image/png,image/jpeg"
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            if (file) void read(file)
+            e.target.value = ''
+          }}
+        />
+      </label>
+      {value && (
+        <>
+          <img className="my-3 max-h-48" alt={logo ? 'Logotipo' : 'Evidência'} src={value} />
+          <button className="underline" onClick={() => change('')}>
+            Remover imagem
+          </button>
+        </>
+      )}
+    </div>
+  )
 }
