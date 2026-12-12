@@ -11,6 +11,7 @@ import Contact from '@/pages/Contact'
 import CourseCatalog from '@/pages/CourseCatalog'
 import CourseDetail from '@/pages/CourseDetail'
 import Docs from '@/pages/Docs'
+import DocsGeneratorPage from '@/pages/DocsGeneratorPage'
 import Features from '@/pages/Features'
 import ForgotPassword from '@/pages/ForgotPassword'
 import Index from '@/pages/Index'
@@ -48,6 +49,7 @@ export default function App() {
             <Route path="confirmar-troca-email" element={<ConfirmEmailChange />} />
             <Route element={<ProtectedRoute />}>
               <Route path="minha-conta" element={<Account />} />
+              <Route path="docs/gerador" element={<DocsGeneratorPage />} />
             </Route>
           </Route>
           <Route path="*" element={<NotFound />} />

@@ -77,9 +77,17 @@ export default function Docs() {
         actions={
           <>
             <Button asChild size="lg" className="bg-orange text-white hover:bg-orange-dark">
-              <Link to="/cadastrar">
-                Criar relatório técnico <ArrowRight className="ml-2 size-4" />
+              <Link to="/docs/gerador">
+                Abrir o gerador <ArrowRight className="ml-2 size-4" />
               </Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="border-white/40 bg-white/5 text-white hover:bg-white/10 hover:text-white"
+            >
+              <Link to="/cadastrar">Criar conta</Link>
             </Button>
             <Button
               asChild
@@ -223,9 +231,10 @@ export default function Docs() {
             <div className="flex gap-4">
               <Check className="mt-1 size-5 shrink-0 text-petrol" />
               <p className="leading-7 text-graphite">
-                <strong>Transparência de fase:</strong> esta página apresenta o produto planejado. O
-                gerador funcional será construído em uma fase posterior e nenhuma informação
-                industrial é coletada nesta etapa.
+                <strong>Transparência de fase:</strong> a estrutura do gerador já está disponível
+                para usuários autenticados em <strong>/docs/gerador</strong>, com navegação pelas
+                oito etapas e dados mantidos apenas em memória. Os módulos técnicos completos de
+                vasos de pressão serão liberados nas próximas fases.
               </p>
             </div>
           </div>
@@ -243,8 +252,8 @@ export default function Docs() {
             </p>
           </div>
           <Button asChild size="lg" className="bg-orange text-white hover:bg-orange-dark">
-            <Link to="/cadastrar">
-              Criar relatório técnico <ArrowRight className="ml-2 size-4" />
+            <Link to="/docs/gerador">
+              Abrir o gerador <ArrowRight className="ml-2 size-4" />
             </Link>
           </Button>
         </div>
