@@ -1,87 +1,4 @@
-export interface DocsState {
-  /** Etapa 1 — equipamento e tipo de inspeção */
-  equipment: {
-    equipmentClass: string
-    inspectionType: string
-  }
-  /** Etapa 2 — identificação do cliente e do equipamento */
-  identification: {
-    clientName: string
-    plantLocation: string
-    tag: string
-    manufacturer: string
-    model: string
-    yearOfManufacture: string
-    serialNumber: string
-  }
-  /** Etapa 3 — características técnicas e classificação */
-  characteristics: {
-    fluid: string
-    designPressure: string
-    designTemperature: string
-    nominalCapacity: string
-    classification: string
-  }
-  /** Etapa 4 — inspeção e verificações */
-  inspection: {
-    externalCondition: string
-    internalCondition: string
-    findings: string
-    verifications: Array<{
-      id: string
-      item: string
-      state: 'notInformed' | 'satisfactory' | 'notApplicable' | 'notVerified'
-    }>
-  }
-  /** Etapa 5 — medições e cálculos */
-  measurements: {
-    notes: string
-    points: Array<{
-      id: string
-      region: string
-      nominalThickness: string
-      measuredThickness: string
-    }>
-  }
-  /** Etapa 6 — fotografias e evidências */
-  photos: {
-    notes: string
-    items: Array<{ id: string; caption: string }>
-  }
-  /** Etapa 7 — conclusões e recomendações */
-  conclusions: {
-    overallResult: 'notInformed' | 'satisfactory' | 'pendingAction'
-    recommendations: string
-  }
-  /** Etapa 8 — prévia e exportação (sempre vazia nesta fase) */
-  export: Record<string, never>
-}
-
-export const EMPTY_DOCS_STATE: DocsState = {
-  equipment: { equipmentClass: '', inspectionType: '' },
-  identification: {
-    clientName: '',
-    plantLocation: '',
-    tag: '',
-    manufacturer: '',
-    model: '',
-    yearOfManufacture: '',
-    serialNumber: '',
-  },
-  characteristics: {
-    fluid: '',
-    designPressure: '',
-    designTemperature: '',
-    nominalCapacity: '',
-    classification: '',
-  },
-  inspection: { externalCondition: '', internalCondition: '', findings: '', verifications: [] },
-  measurements: { notes: '', points: [] },
-  photos: { notes: '', items: [] },
-  conclusions: { overallResult: 'notInformed', recommendations: '' },
-  export: {},
-}
-
+import { local, component } from './engineering'
 export interface DocsStep {
   id: number
   slug: string
@@ -125,8 +42,8 @@ export const DOCS_STEPS: DocsStep[] = [
     id: 5,
     slug: 'medicoes',
     short: 'Medições',
-    title: 'Medições e cálculos',
-    description: 'Organize os pontos de medição, espessuras e os cálculos aplicáveis.',
+    title: 'Medições e memoriais',
+    description: 'Organize o mapa, registre leituras e referencie o memorial aprovado.',
   },
   {
     id: 6,
@@ -151,31 +68,191 @@ export const DOCS_STEPS: DocsStep[] = [
   },
 ]
 
-export function isDocsStateEmpty(state: DocsState): boolean {
-  return (
-    state.equipment.equipmentClass === '' &&
-    state.equipment.inspectionType === '' &&
-    state.identification.clientName === '' &&
-    state.identification.plantLocation === '' &&
-    state.identification.tag === '' &&
-    state.identification.manufacturer === '' &&
-    state.identification.model === '' &&
-    state.identification.yearOfManufacture === '' &&
-    state.identification.serialNumber === '' &&
-    state.characteristics.fluid === '' &&
-    state.characteristics.designPressure === '' &&
-    state.characteristics.designTemperature === '' &&
-    state.characteristics.nominalCapacity === '' &&
-    state.characteristics.classification === '' &&
-    state.inspection.externalCondition === '' &&
-    state.inspection.internalCondition === '' &&
-    state.inspection.findings === '' &&
-    state.inspection.verifications.length === 0 &&
-    state.measurements.notes === '' &&
-    state.measurements.points.length === 0 &&
-    state.photos.notes === '' &&
-    state.photos.items.length === 0 &&
-    state.conclusions.overallResult === 'notInformed' &&
-    state.conclusions.recommendations === ''
+export const models = {
+  'Vaso de pressão': [
+    'Tipo do vaso',
+    'Certificado das válvulas de segurança',
+    'Volume (m³)',
+    'Classe do fluido',
+    'Categoria e fundamento',
+    'Diâmetro, geometria e tampos',
+    'Costado, tampos, bocais, berços e drenos',
+  ],
+  Caldeira: [
+    'Área de aquecimento (m²)',
+    'Itens não atendidos da NR-13',
+    'Certificado das válvulas de segurança',
+    'Tipo construtivo',
+    'Produção de vapor (kg/h)',
+    'Combustível',
+    'Categoria e fundamento',
+    'Tubulões, espelhos, tubos, coletores, fornalha e controles de nível',
+  ],
+  Tubulação: [
+    'Origem, destino e limites',
+    'Isométrico e revisão',
+    'Diâmetro e classe de linha',
+    'Circuito e enquadramento',
+    'Curvas, tês, reduções, pontos baixos, trechos mortos e suportes',
+  ],
+  'Tanque metálico': [
+    'Certificados de sobrepressão e vácuo',
+    'Capacidade (m³)',
+    'Produto e densidade',
+    'Anéis e geometria',
+    'Enquadramento e base',
+    'Fundo, anéis, união fundo-costado, teto, respiros e fundação',
+  ],
+}
+export const profile = [
+  'Empresa emissora',
+  'CNPJ da emissora',
+  'Endereço e contato da emissora',
+  'Responsável técnico',
+  'Título e registro profissional / UF',
+]
+export const groups = [
+  [
+    'Equipamento',
+    'Tipo de inspeção',
+    'Nº do relatório',
+    'Revisão',
+    ...profile,
+    'ART / documento de responsabilidade',
+  ],
+  [
+    'Cliente',
+    'CNPJ do cliente',
+    'Unidade e endereço',
+    'Tag',
+    'Fabricante',
+    'Modelo',
+    'Ano',
+    'Nº de série',
+    'Localização na planta',
+    'Início',
+    'Fim',
+    'Equipe e qualificações',
+  ],
+  [
+    'Serviço e fluido',
+    'Material',
+    'Código de projeto e edição',
+    'Pressão e temperatura de projeto (com unidades)',
+    'Condições de operação e unidades',
+    'PMTA ou limite aplicável, unidade e fonte',
+    'Enquadramento NR-13 e justificativa',
+    'Prontuário, desenhos e histórico',
+  ],
+  [
+    'Escopo, procedimentos e critérios',
+    'Liberação e limitações de acesso',
+    'Exame externo',
+    'Exame interno ou justificativa',
+    'Dispositivos de segurança e controles',
+    'Reparos e alterações desde a última inspeção',
+    'Resultados dos exames e desvios',
+  ],
+  [
+    'Plano, croqui e referência de coordenadas',
+    'Método, preparação e verificação do instrumento',
+    'Memorial, premissas, unidades e resultados',
+    'Limitações e regiões sem cobertura',
+  ],
+  ['Índice de anexos e certificados'],
+  [
+    'Síntese e restrições',
+    'Parecer do profissional habilitado',
+    'Recomendações, responsáveis e prazos',
+    'Próximas inspeções por tipo, data e fundamento',
+    'Data de emissão',
+    'Signatários e funções',
+  ],
+  [],
+]
+export const columns = {
+  Instrumentos: [
+    'ID / série',
+    'Função e faixa',
+    'Certificado, laboratório e data',
+    'Incerteza, validade e aptidão',
+  ],
+  Verificações: [
+    'Componente e local',
+    'Método / referência',
+    'Situação',
+    'Constatação, evidência e ação',
+  ],
+  Ensaios: [
+    'Modalidade',
+    'Limite do trecho e procedimento',
+    'Meio e condições',
+    'Pressões com unidade e duração',
+    'Critério e resultado',
+    'Instrumentos, executor e certificado',
+  ],
+  Dispositivos: [
+    'Válvula ou manômetro / ID',
+    'Local e faixa',
+    'Referência e unidade',
+    'Resultados antes e depois',
+    'Certificado e próxima avaliação',
+  ],
+  Pontos: [
+    'ID do ponto',
+    'Componente e coordenadas',
+    'Instrumento / ID',
+    'Nominal (mm)',
+    'Medida (mm)',
+    'Mínima de referência (mm)',
+    'Fonte e observação',
+    component,
+    ...local,
+  ],
+  Evidências: ['Ponto ou item', 'Legenda e data'],
+}
+export const calcKeys = (type: string) => params[type] ?? []
+import { params } from './engineering'
+export type Section = keyof typeof columns
+export type Values = Record<string, string>
+export type Report = { fields: Values; rows: Partial<Record<Section, Values[]>> }
+export function decode(raw: string, company: boolean): Report {
+  const data = JSON.parse(raw)
+  if (data.format !== (company ? 'empresa-1' : 'inspressao-1')) throw Error()
+  function pick(obj: Values, keys: string[]) {
+    const result: Values = {}
+    for (const k of keys) {
+      const value = obj[k]
+      if (value === undefined) continue
+      if (
+        typeof value !== 'string' ||
+        (k === 'imagem' && value && !/^data:image\/(jpeg|png);base64,[a-zA-Z0-9+/]+=*$/.test(value))
+      )
+        throw Error()
+      result[k] = value
+    }
+    return result
+  }
+  const fields = pick(
+    data.fields,
+    company
+      ? [...profile, 'imagem']
+      : [
+          ...groups.flat(),
+          ...Object.values(params).flat(),
+          ...Object.values(models).flat(),
+          'imagem',
+          'Título',
+        ],
   )
+  const rows: Report['rows'] = {}
+  if (!company) {
+    if (fields.Equipamento && !Object.hasOwn(models, fields.Equipamento)) throw Error()
+    for (const k of Object.keys(columns) as Section[]) {
+      rows[k] = (data.rows[k] ?? []).map((r: Values) =>
+        pick(r, k === 'Evidências' ? [...columns[k], 'imagem'] : columns[k]),
+      )
+    }
+  }
+  return { fields, rows }
 }

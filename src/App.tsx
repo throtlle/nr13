@@ -1,4 +1,11 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import {
+  createBrowserRouter,
+  createRoutesFromElements,
+  Outlet,
+  Route,
+  RouterProvider,
+} from 'react-router-dom'
+import { docsRequireLogin } from '@/features/docs/access'
 import { Toaster } from '@/components/ui/sonner'
 import Layout from '@/components/Layout'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
@@ -24,38 +31,43 @@ import Signup from '@/pages/Signup'
 import Terms from '@/pages/Terms'
 import VerifyEmail from '@/pages/VerifyEmail'
 
+const router = createBrowserRouter(
+  createRoutesFromElements(
+    <>
+      <Route element={<Layout />}>
+        <Route index element={<Index />} />
+        <Route path="academia" element={<Academia />} />
+        <Route path="academia/cursos" element={<CourseCatalog />} />
+        <Route path="academia/cursos/:id" element={<CourseDetail />} />
+        <Route path="docs" element={<Docs />} />
+        <Route path="funcionalidades" element={<Features />} />
+        <Route path="planos" element={<Plans />} />
+        <Route path="sobre" element={<About />} />
+        <Route path="contato" element={<Contact />} />
+        <Route path="privacidade" element={<Privacy />} />
+        <Route path="termos" element={<Terms />} />
+        <Route path="entrar" element={<Login />} />
+        <Route path="cadastrar" element={<Signup />} />
+        <Route path="esqueci-senha" element={<ForgotPassword />} />
+        <Route path="redefinir-senha" element={<ResetPassword />} />
+        <Route path="verificar-email" element={<VerifyEmail />} />
+        <Route path="confirmar-troca-email" element={<ConfirmEmailChange />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="minha-conta" element={<Account />} />
+        </Route>
+        <Route element={docsRequireLogin ? <ProtectedRoute /> : <Outlet />}>
+          <Route path="docs/gerador" element={<DocsGeneratorPage />} />
+        </Route>
+      </Route>
+      <Route path="*" element={<NotFound />} />
+    </>,
+  ),
+)
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<Index />} />
-            <Route path="academia" element={<Academia />} />
-            <Route path="academia/cursos" element={<CourseCatalog />} />
-            <Route path="academia/cursos/:id" element={<CourseDetail />} />
-            <Route path="docs" element={<Docs />} />
-            <Route path="funcionalidades" element={<Features />} />
-            <Route path="planos" element={<Plans />} />
-            <Route path="sobre" element={<About />} />
-            <Route path="contato" element={<Contact />} />
-            <Route path="privacidade" element={<Privacy />} />
-            <Route path="termos" element={<Terms />} />
-            <Route path="entrar" element={<Login />} />
-            <Route path="cadastrar" element={<Signup />} />
-            <Route path="esqueci-senha" element={<ForgotPassword />} />
-            <Route path="redefinir-senha" element={<ResetPassword />} />
-            <Route path="verificar-email" element={<VerifyEmail />} />
-            <Route path="confirmar-troca-email" element={<ConfirmEmailChange />} />
-            <Route element={<ProtectedRoute />}>
-              <Route path="minha-conta" element={<Account />} />
-              <Route path="docs/gerador" element={<DocsGeneratorPage />} />
-            </Route>
-          </Route>
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-        <Toaster richColors position="top-right" />
-      </AuthProvider>
-    </BrowserRouter>
+    <AuthProvider>
+      <RouterProvider router={router} />
+      <Toaster richColors position="top-right" />
+    </AuthProvider>
   )
 }

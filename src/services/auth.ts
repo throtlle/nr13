@@ -91,7 +91,10 @@ export async function confirmEmailChange(token: string, password: string): Promi
 }
 
 export async function refreshAuth(): Promise<void> {
-  if (!pb.authStore.isValid) return
+  if (!pb.authStore.isValid) {
+    pb.authStore.clear()
+    return
+  }
   try {
     await pb.collection('users').authRefresh()
   } catch {
