@@ -1,11 +1,9 @@
 import {
   createBrowserRouter,
   createRoutesFromElements,
-  Outlet,
   Route,
   RouterProvider,
 } from 'react-router-dom'
-import { docsRequireLogin } from '@/features/docs/access'
 import { Toaster } from '@/components/ui/sonner'
 import Layout from '@/components/Layout'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
@@ -17,6 +15,8 @@ import ConfirmEmailChange from '@/pages/ConfirmEmailChange'
 import Contact from '@/pages/Contact'
 import CourseCatalog from '@/pages/CourseCatalog'
 import CourseDetail from '@/pages/CourseDetail'
+import Platform from '@/pages/Platform'
+import Simulator from '@/pages/Simulator'
 import Docs from '@/pages/Docs'
 import DocsGeneratorPage from '@/pages/DocsGeneratorPage'
 import Features from '@/pages/Features'
@@ -39,7 +39,10 @@ const router = createBrowserRouter(
         <Route path="academia" element={<Academia />} />
         <Route path="academia/cursos" element={<CourseCatalog />} />
         <Route path="academia/cursos/:id" element={<CourseDetail />} />
-        <Route path="docs" element={<Docs />} />
+        <Route path="docs" element={<Platform />} />
+        <Route path="docs/gerador" element={<DocsGeneratorPage />} />
+        <Route path="docs/recursos" element={<Docs />} />
+        <Route path="docs/simulador/:slug" element={<Simulator />} />
         <Route path="funcionalidades" element={<Features />} />
         <Route path="planos" element={<Plans />} />
         <Route path="sobre" element={<About />} />
@@ -54,9 +57,6 @@ const router = createBrowserRouter(
         <Route path="confirmar-troca-email" element={<ConfirmEmailChange />} />
         <Route element={<ProtectedRoute />}>
           <Route path="minha-conta" element={<Account />} />
-        </Route>
-        <Route element={docsRequireLogin ? <ProtectedRoute /> : <Outlet />}>
-          <Route path="docs/gerador" element={<DocsGeneratorPage />} />
         </Route>
       </Route>
       <Route path="*" element={<NotFound />} />

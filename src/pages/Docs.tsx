@@ -1,4 +1,3 @@
-import { docsRequireLogin } from '@/features/docs/access'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -69,7 +68,7 @@ export default function Docs() {
       <Seo
         title="INSPRESSÃO Docs"
         description="Gerador para relatórios profissionais de inspeção com processamento local e exportação PDF e Word."
-        path="/docs"
+        path="/docs/recursos"
       />
       <PageHero
         overline="INSPRESSÃO Docs"
@@ -96,9 +95,7 @@ export default function Docs() {
           <div className="relative mx-auto max-w-md rounded-3xl border border-white/15 bg-white/5 p-7 backdrop-blur">
             <div className="flex items-center justify-between">
               <span className="rounded-lg bg-orange px-3 py-1 text-xs font-bold">PRÉVIA</span>
-              <span className="text-xs text-slate-400">
-                {docsRequireLogin ? 'Acesso com login' : 'Acesso temporário sem cadastro'}
-              </span>
+              <span className="text-xs text-slate-400">Acesso sem cadastro</span>
             </div>
             <div className="mt-7 rounded-2xl bg-white p-5 text-navy">
               <p className="text-xs font-bold uppercase tracking-widest text-petrol">
@@ -228,11 +225,9 @@ export default function Docs() {
             <div className="flex gap-4">
               <Check className="mt-1 size-5 shrink-0 text-petrol" />
               <p className="leading-7 text-graphite">
-                {docsRequireLogin
-                  ? 'Entre para abrir o gerador.'
-                  : 'Durante a prévia, você pode gerar relatórios sem usuário ou senha.'}{' '}
-                Os dados da inspeção ficam na memória do navegador. Baixe o rascunho antes de sair.
-                Os cálculos e o parecer precisam de revisão profissional.
+                Você pode gerar relatórios sem usuário ou senha. Os dados da inspeção ficam na
+                memória do navegador. Baixe o rascunho antes de sair. Os cálculos e o parecer
+                precisam de revisão profissional.
               </p>
             </div>
           </div>

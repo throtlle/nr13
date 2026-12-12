@@ -146,6 +146,7 @@ export function Analysis({
                   {Number.isFinite(r.read) ? fmt(r.read) : 'pendente'} mm · Limite{' '}
                   {r.limit ? fmt(r.limit) + ' mm' : 'pendente'} · Margem{' '}
                   {Number.isFinite(r.margin) ? fmt(r.margin) + ' mm' : 'pendente'}
+                  {rows[i]['Instrumento / ID'] && ' · Instrumento ' + rows[i]['Instrumento / ID']}
                   {rows[i]['Modelo de cálculo'] && ' · ' + rows[i]['Modelo de cálculo']}
                   {rows[i]['Fonte e observação'] && ' · ' + rows[i]['Fonte e observação']}
                 </p>

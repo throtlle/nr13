@@ -26,7 +26,7 @@ import { cn } from '@/lib/utils'
 const navItems = [
   { label: 'Início', to: '/' },
   { label: 'Academia', to: '/academia' },
-  { label: 'Docs', to: '/docs' },
+  { label: 'Plataforma', to: '/docs' },
   { label: 'Funcionalidades', to: '/funcionalidades' },
   { label: 'Planos', to: '/planos' },
   { label: 'Sobre', to: '/sobre' },
@@ -44,15 +44,15 @@ function UserMenu({ mobile = false, close }: { mobile?: boolean; close?: () => v
           className={cn('border-petrol text-petrol hover:bg-petrol/10', mobile && 'w-full')}
         >
           <Link to="/entrar" onClick={close}>
-            Entrar
+            Minha conta
           </Link>
         </Button>
         <Button
           asChild
           className={cn('bg-orange text-white hover:bg-orange-dark', mobile && 'w-full')}
         >
-          <Link to="/cadastrar" onClick={close}>
-            Criar conta
+          <Link to="/docs" onClick={close}>
+            Acessar plataforma
           </Link>
         </Button>
       </div>
@@ -174,13 +174,13 @@ export default function Layout() {
               : 'bg-white/95 lg:bg-white/85 lg:backdrop-blur-md',
           )}
         >
-          <div className="container-industrial flex min-h-20 items-center justify-between gap-6">
+          <div className="container-industrial flex min-h-20 items-center justify-between gap-2 lg:gap-6">
             <Link
               to="/"
               className="shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-2"
               aria-label="INSPRESSÃO — ir para o início"
             >
-              <BrandLogo priority className="w-44 p-0 sm:w-52" />
+              <BrandLogo priority className="w-28 p-0 min-[380px]:w-36 sm:w-52" />
             </Link>
             <nav aria-label="Principal" className="hidden items-center gap-5 xl:flex">
               {navItems.map((item) => (
@@ -192,6 +192,13 @@ export default function Layout() {
             <div className="hidden lg:block">
               <UserMenu />
             </div>
+            <Button
+              asChild
+              size="sm"
+              className="ml-auto bg-orange px-3 text-navy hover:bg-orange-dark lg:hidden"
+            >
+              <Link to="/docs">Plataforma</Link>
+            </Button>
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
                 <Button variant="outline" size="icon" className="lg:hidden" aria-label="Abrir menu">
@@ -256,6 +263,7 @@ export default function Layout() {
                 ['Academia', '/academia'],
                 ['Catálogo de cursos', '/academia/cursos'],
                 ['INSPRESSÃO Docs', '/docs'],
+                ['Recursos do gerador', '/docs/recursos'],
                 ['Funcionalidades', '/funcionalidades'],
                 ['Planos', '/planos'],
               ].map(([label, to]) => (

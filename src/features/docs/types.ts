@@ -14,7 +14,7 @@ export const DOCS_STEPS: DocsStep[] = [
     short: 'Equipamento',
     title: 'Escolher equipamento e tipo de inspeção',
     description:
-      'Defina a classe do equipamento e o tipo de inspeção para que o modelo do relatório seja preparado.',
+      'Escolha o equipamento e identifique a empresa que assina o relatório. O logo é opcional.',
   },
   {
     id: 2,
@@ -29,14 +29,16 @@ export const DOCS_STEPS: DocsStep[] = [
     slug: 'caracteristicas',
     short: 'Características',
     title: 'Características técnicas e classificação',
-    description: 'Preencha os parâmetros de projeto e a classificação do equipamento.',
+    description:
+      'Use a placa e os documentos do equipamento. Informe as condições de operação com pressão, temperatura e unidades.',
   },
   {
     id: 4,
     slug: 'inspecao',
     short: 'Inspeção',
     title: 'Inspeção e verificações',
-    description: 'Registre as condições observadas e o resultado de cada verificação planejada.',
+    description:
+      'Descreva o que foi examinado, as intervenções e os resultados. Adicione os registros aplicáveis.',
   },
   {
     id: 5,
@@ -57,7 +59,8 @@ export const DOCS_STEPS: DocsStep[] = [
     slug: 'conclusoes',
     short: 'Conclusões',
     title: 'Conclusões e recomendações',
-    description: 'Registre o resultado geral e as recomendações ao responsável.',
+    description:
+      'O PLH deve concluir sobre a integridade até a próxima inspeção. Informe a data prevista e uma pessoa por linha nos signatários.',
   },
   {
     id: 8,
@@ -79,6 +82,7 @@ export const models = {
     'Costado, tampos, bocais, berços e drenos',
   ],
   Caldeira: [
+    'Nº de ordem do fabricante',
     'Área de aquecimento (m²)',
     'Itens não atendidos da NR-13',
     'Certificado das válvulas de segurança',

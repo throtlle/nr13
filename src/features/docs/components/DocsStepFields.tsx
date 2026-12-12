@@ -40,7 +40,8 @@ export function Fields({
           value: values[k] ?? '',
           onChange: (e: { target: { value: string } }) => change(k, e.target.value),
         }
-        const multiline = long || k.length > 32
+        const dateField = ['Início', 'Fim', 'Data de emissão'].includes(k)
+        const multiline = !dateField && (long || k.length > 32)
         return (
           <label
             key={k}
@@ -59,11 +60,7 @@ export function Fields({
             ) : multiline ? (
               <textarea rows={3} {...props} />
             ) : (
-              <input
-                {...props}
-                autoComplete="off"
-                type={['Início', 'Fim', 'Data de emissão'].includes(k) ? 'date' : 'text'}
-              />
+              <input {...props} autoComplete="off" type={dateField ? 'date' : 'text'} />
             )}
           </label>
         )
