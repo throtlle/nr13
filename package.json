@@ -2,7 +2,7 @@
   "name": "skip-react-template",
   "description": "A frontend React Vite TypeScript Shadcn UI template for Skip projects",
   "private": true,
-  "version": "0.0.4",
+  "version": "0.0.2",
   "type": "module",
   "scripts": {
     "start": "vite dev",
@@ -14,8 +14,8 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "preview": "vite preview",
-    "test": "echo \"there are no tests for this project\" && exit 0",
-    "test:watch": "echo \"there are no tests for this project\" && exit 0"
+    "test": "node --test tests/*.mjs",
+    "test:watch": "node --test --watch tests/*.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
@@ -52,9 +52,11 @@
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "date-fns": "^4.4.0",
+    "docx": "9.5.1",
     "embla-carousel-autoplay": "^8.6.0",
     "embla-carousel-react": "^8.6.0",
     "input-otp": "^1.4.2",
+    "jspdf": "^4.2.1",
     "next-themes": "^0.4.6",
     "pocketbase": "~0.26.9",
     "react": "^19.2.7",
