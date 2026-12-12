@@ -1,0 +1,180 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --background: 210 29% 98%;
+    --foreground: 210 39% 17%;
+    --card: 0 0% 100%;
+    --card-foreground: 210 39% 17%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 210 39% 17%;
+    --primary: 25 95% 53%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 190 67% 26%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 207 24% 92%;
+    --muted-foreground: 210 16% 38%;
+    --accent: 190 38% 91%;
+    --accent-foreground: 190 67% 22%;
+    --destructive: 0 72.2% 50.6%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 210 18% 85%;
+    --input: 208 21% 83%;
+    --ring: 25 95% 53%;
+    --radius: 0.75rem;
+    --navy: 211 65% 12%;
+    --petrol: 190 67% 26%;
+    --graphite: 210 26% 19%;
+    --orange: 25 95% 53%;
+    --orange-dark: 21 90% 48%;
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --background: 211 65% 8%;
+    --foreground: 210 24% 96%;
+    --card: 211 54% 12%;
+    --card-foreground: 210 24% 96%;
+    --popover: 211 54% 12%;
+    --popover-foreground: 210 24% 96%;
+    --primary: 25 95% 53%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 190 55% 30%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 211 38% 18%;
+    --muted-foreground: 210 17% 70%;
+    --accent: 190 46% 19%;
+    --accent-foreground: 190 35% 86%;
+    --destructive: 0 72.2% 50.6%;
+    --destructive-foreground: 222.2 84% 4.9%;
+    --border: 211 28% 24%;
+    --input: 211 28% 24%;
+    --ring: 25 95% 53%;
+  }
+
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-padding-top: 8rem;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  }
+  ::selection {
+    background: hsl(var(--orange) / 0.22);
+    color: hsl(var(--navy));
+  }
+}
+
+@layer components {
+  .container-industrial {
+    @apply mx-auto w-full max-w-[1200px] px-5 md:px-8;
+  }
+  .section-space {
+    @apply py-16 md:py-24 lg:py-28;
+  }
+  .font-display {
+    font-family: 'Sora', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  }
+  .overline {
+    @apply text-xs font-bold uppercase tracking-[0.16em];
+  }
+  .premium-card {
+    @apply rounded-2xl border bg-card shadow-[0_1px_2px_rgba(11,31,51,0.04)] transition-[transform,box-shadow,border-color] duration-200 motion-safe:hover:-translate-y-1 hover:border-petrol/60 hover:shadow-[0_16px_35px_rgba(11,31,51,0.10)];
+  }
+  .blueprint-grid {
+    background-image:
+      linear-gradient(rgba(117, 179, 192, 0.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(117, 179, 192, 0.12) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .prose-industrial h2 {
+    @apply mt-10 font-display text-2xl font-bold text-navy;
+  }
+  .prose-industrial h3 {
+    @apply mt-7 font-display text-xl font-semibold text-navy;
+  }
+  .prose-industrial p {
+    @apply mt-4 leading-7 text-muted-foreground;
+  }
+  .prose-industrial ul {
+    @apply mt-4 list-disc space-y-2 pl-6 text-muted-foreground;
+  }
+}
+
+@keyframes gauge-sweep {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes measure-glow {
+  0%,
+  100% {
+    opacity: 0.62;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-gauge {
+    animation: gauge-sweep 4.5s ease-in-out infinite;
+  }
+  .animate-measure {
+    animation: measure-glow 3.6s ease-in-out infinite;
+    transform-origin: center;
+  }
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .reveal {
+      animation: reveal-section linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+
+@keyframes reveal-section {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-spin {
+    animation-duration: 1.5s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
