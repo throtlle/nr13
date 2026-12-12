@@ -1,0 +1,113 @@
+"""Percursos sem conta com dados fictícios, usando o build servido em DOCS_TEST_URL."""
+import os
+import subprocess
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from playwright.sync_api import sync_playwright
+
+base = os.getenv('DOCS_TEST_URL', 'http://127.0.0.1:4176')
+url = base if base.startswith('file:') else base + '/docs'
+cases = [('V-101', 0, '13.5.4.11'), ('CB-04', 1, '13.4.4.12'), ('L-204', 0, '13.6.2.5'), ('TK-07', 1, '13.7.3.4')]
+
+with sync_playwright() as pw, TemporaryDirectory() as tmp:
+    out = Path(os.getenv('DOCS_TEST_OUTPUT',tmp))
+    browser = pw.chromium.launch(executable_path='/usr/bin/chromium')
+    page = browser.new_page(viewport={'width':1360,'height':920})
+    page.set_default_timeout(6500)
+    errors, requests = [], []
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.on('request',lambda r:requests.append(r.url) if r.url.startswith('http') else None)
+    page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) or r.request.url.startswith('file:') else r.abort())
+    if base.startswith('file:'):
+        page.set_content(Path(base.removeprefix('file://')).read_text(), timeout=30000)
+
+    else:
+        page.goto(url)
+    def click(name):
+        page.get_by_text(name,exact=True).first.click()
+    def download(text):
+        with page.expect_download(timeout=14000) as event:
+            click(text)
+        path=out/event.value.suggested_filename
+        event.value.save_as(path)
+        return subprocess.check_output(['pdftotext',str(path),'-']).decode()
+    def fits():
+        assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), page.url
+    page.get_by_text('Simulador de inspeção',exact=True).wait_for()
+    page.screenshot(path=out/'plataforma.png')
+    assert 'V-101' in download('Apostila em PDF')
+    for i,(tag,answer,item) in enumerate(cases):
+        if i==1:
+            page.set_viewport_size(dict(width=375,height=812))
+        fits()
+        page.locator('article a').filter(has_text=tag).click()
+        click('Começar inspeção')
+        page.get_by_role('checkbox').check()
+        opts=page.locator('button[aria-pressed]')
+        opts.nth(1-answer).click()
+        assert page.get_by_text('Ir para medições').is_disabled()
+        opts.nth(answer).click()
+        click('Ir para medições')
+        fits()
+        reading=page.get_by_label('Medida B (mm)')
+        reading.fill('-1')
+        assert page.get_by_text('Ver resultado').is_disabled()
+        reading.fill('2,2')
+        if i==0:
+            page.screenshot(path=out/'simulador.png')
+        click('Ver resultado')
+        assert 'igual ou inferior' in page.locator('.workspace-docs section').inner_text()
+        opts.first.click()
+        assert page.get_by_text('Gerar relatório').is_disabled()
+        opts.last.click()
+        click('Gerar relatório')
+        fits()
+        pdf=download('Baixar PDF da simulação')
+        assert all('SEM VALIDADE TÉCNICA' in p for p in pdf.split('\f') if p.strip())
+        assert all(t in pdf for t in (item,tag,'2,2 mm','Taxa de perda'))
+        click('Trocar equipamento')
+        print(tag,'OK')
+    page.on('dialog',lambda d:d.accept())
+    for kind,(_,_,ref) in zip(['Vaso de pressão','Caldeira','Tubulação','Tanque metálico'],cases):
+        click('Criar relatório')
+        assert page.get_by_label('Tag',exact=True).count()==0
+        section=page.locator('.workspace-docs section')
+        section.locator('select').first.select_option(label=kind)
+        section.locator('select').last.select_option(label='Periódica')
+        section.locator('input[type=file]').last.set_input_files('public/og-image.png')
+        page.locator('img[alt=Logotipo]').wait_for()
+        vals={'Instrumento / ID':'UT-01','ID / série':'UT-01','Medida (mm)':'6,20','Mínima de referência (mm)':'6,40','Empresa emissora':'Emissora teste','CNPJ da emissora':'11.222.333/0001-81','Cliente':'Cliente teste','CNPJ do cliente':'04.252.011/0001-10','Tag':'VP-900','Responsável técnico':'RT Exemplo','Signatários e funções':'Técnico A\nTécnico B'}
+        for i in range(1,8):
+            if i==4:
+                click('+ Adicionar instrumento')
+            if i==5:
+                click('+ Adicionar ponto')
+            if i==6 and kind=='Caldeira':
+                click('+ Adicionar foto')
+                section.locator('input[type=file]').last.set_input_files('public/og-image.png')
+                page.locator('img[alt=Evidência]').wait_for()
+            fits()
+            for field in section.locator('input[type=text]:visible,textarea:visible,input[type=date]:visible').all():
+                label=field.locator('..').inner_text().strip()
+                field.fill('2026-05-15' if field.get_attribute('type')=='date' else vals.get(label,'EXEMPLO'))
+            click('Próxima')
+        page.locator('.paper').wait_for()
+        fits()
+        assert 'MINUTA' in page.locator('.paper').inner_text()
+        assert page.get_by_text('Corrigir →',exact=False).count()==0,section.inner_text()[:900]
+        page.get_by_role('checkbox',name='Confirmo a revisão',exact=False).check()
+        pdf=download('Baixar PDF')
+        assert all(label in pdf for label in [*vals['Signatários e funções'].splitlines(),'VP-900','11.222.333/0001-81','04.252.011/0001-10','PARA ASSINATURA',ref,'UT-01','abaixo da referência'])
+        assert 'MINUTA' not in pdf and 'V-101' not in pdf
+        page.get_by_label('Mais detalhes').select_option('2')
+        page.get_by_label('Tag',exact=True).fill('VP-901')
+        click('Prévia')
+        assert 'MINUTA' in page.locator('.paper').inner_text()
+        print(kind,'profissional OK')
+        click('Sair do gerador')
+    assert not errors,errors
+    assert not any('/api/' in r or 'VP-90' in r for r in requests)
+    if base.startswith('file:'):
+        assert not requests,requests
+    print('Professional PDF OK')
+    browser.close()

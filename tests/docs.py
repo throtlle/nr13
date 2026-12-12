@@ -15,20 +15,30 @@ with sync_playwright() as p, TemporaryDirectory() as temp:
     page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(base + '/') else r.abort())
     page.goto(base + '/minha-conta')
     page.wait_for_url('**/entrar?returnTo=%2Fminha-conta')
-    page.goto(base + '/docs/gerador')
-    if os.getenv('VITE_DOCS_REQUIRE_LOGIN') == 'true':
-        page.wait_for_url('**/entrar?returnTo=%2Fdocs%2Fgerador')
-        print('Private mode OK')
-        browser.close()
-        raise SystemExit(0)
-    page.locator('#step-heading').wait_for()
-    page.reload()
-    page.locator('#step-heading').wait_for()
-    assert page.url == base + '/docs/gerador'
+    for path in ['/docs/gerador','/docs/gerador?modo=guiado']:
+        from urllib.parse import quote
+        for entry in [path, '/entrar?returnTo=' + quote(path,safe='')]:
+            page.goto(base + entry)
+            page.locator('#step-heading').wait_for()
+            page.reload()
+            page.locator('#step-heading').wait_for()
+            assert page.url == base + path
     page.goto(base + '/')
     page.get_by_text('Criar relatório técnico',exact=True).click()
     page.locator('#step-heading').wait_for()
     assert page.url == base + '/docs/gerador'
+    for path in ('/entrar', '/cadastrar'):
+        page.goto(base + path)
+        page.get_by_text('Acessar plataforma sem cadastro',exact=True).click()
+        page.get_by_text('Simulador de inspeção',exact=True).wait_for()
+        assert page.url == base + '/docs'
+    for width in [320,390,768]:
+        page.set_viewport_size(dict(width=width,height=800))
+        page.goto(base + '/')
+        page.locator('header').get_by_role('link',name='Plataforma',exact=True).click()
+        page.get_by_text('Simulador de inspeção',exact=True).wait_for()
+        assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    page.set_viewport_size(dict(width=1280,height=800))
     page.goto(base + '/docs')
     page.locator('a[href="/docs/gerador"]').first.click()
     page.locator('#step-heading').wait_for()
@@ -121,7 +131,7 @@ with sync_playwright() as p, TemporaryDirectory() as temp:
     import subprocess
     pdf = page.pdf(format='A4')
     content = subprocess.check_output(['pdftotext','-','-'],input=pdf).decode()
-    assert 'TESTE-123' in content and 'Assinatura do PH' in content and 'Baixar rascunho' not in content
+    assert 'TESTE-123' in content and 'Assinatura do PLH' in content and 'Baixar rascunho' not in content
     print('A4',content.count('\f'))
     page.set_viewport_size(dict(width=390,height=844))
     assert page.evaluate('document.documentElement.scrollWidth <= 390')

@@ -1,32 +1,26 @@
 import { Analysis, books } from './Analysis'
-import { local, params, point, equipment } from '../engineering'
+import { local, params, equipment } from '../engineering'
 import { toast } from 'sonner'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Quick } from './Quick'
 import { Fields, Picture } from './DocsStepFields'
 import { useReport } from '../DocsContext'
 import { useUnsavedGuard } from '../useUnsavedGuard'
-import { columns, groups, models, DOCS_STEPS, type Section } from '../types'
+import { columns, models, DOCS_STEPS } from '../types'
 import './report.css'
 
-const sections: Section[][] = [
-  [],
-  [],
-  [],
-  ['Instrumentos', 'Verificações', 'Ensaios', 'Dispositivos'],
-  ['Pontos'],
-  ['Evidências'],
-  [],
-  [],
-]
+import { review, sections } from '../review'
 const title = 'Relatório de inspeção'
 export function DocsGenerator() {
   const [password, setPassword] = useState('')
   const { data, field, rows, save, open, resetType } = useReport()
   const { fields: f, rows: lists } = data
-  const [step, setStep] = useState(0)
+  const [search] = useSearchParams()
+  const guided = search.get('modo') === 'guiado'
+  const [step, setStep] = useState(guided ? 1 : 0)
+  const [approved, setApproved] = useState<typeof data | null>(null)
   const [appendix, setAppendix] = useState(false)
   function changeField(k: string, v: string) {
     if (k === 'Equipamento' && model && v !== f.Equipamento) {
@@ -39,7 +33,10 @@ export function DocsGenerator() {
   }
   const i = step - 1
   const model = models[f.Equipamento as keyof typeof models]
-  const keys = groups.map((g, j) => (j === 2 && model ? [...g, ...model.slice(0, -1)] : g))
+  const { keys, required, issues, warnings, reference } = review(data)
+  const missing = issues.flat().length
+  const ready = !missing && approved === data
+  const extra = keys[i]?.filter((k) => !required[i].includes(k)) ?? []
   const dirty = Object.keys(f).length > 0 || Object.values(lists).some((l) => l.length)
   useUnsavedGuard(dirty)
   function go(n: number) {
@@ -48,40 +45,6 @@ export function DocsGenerator() {
       const heading = document.getElementById('step-heading')
       heading?.focus({ preventScroll: true })
       heading?.scrollIntoView({ block: 'start' })
-    })
-  }
-  const issues = keys.flat().filter((k) => !f[k]?.trim())
-  if (
-    f.Equipamento &&
-    lists.Pontos?.some(
-      (r) => r['Modelo de cálculo'] && r['Modelo de cálculo'] !== 'Memorial externo',
-    )
-  )
-    issues.push('Validar equações e hipóteses com o PLH')
-  if (f.Início > f.Fim) issues.push('Fim anterior ao início')
-  for (const section of Object.keys(columns) as Section[]) {
-    const items = lists[section] ?? []
-    if (!items.length) issues.push(section + ' sem registros • justificar se inaplicável')
-    items.forEach((r, j) => {
-      if (section === 'Pontos') {
-        const result = point(f, r, j)
-        issues.push(...result.alerts.map((s) => result.id + ' • ' + s))
-        if (
-          !r['ID do ponto'] ||
-          !r['Componente e coordenadas'] ||
-          !r['Instrumento / ID'] ||
-          !r['Fonte e observação']
-        )
-          issues.push('Conferir identificação e fonte do ponto ' + (j + 1))
-        if (items.some((v, k) => k < j && v['ID do ponto'] === r['ID do ponto']))
-          issues.push('ID duplicado • ' + result.id)
-      } else if (
-        columns[section].some((k) => !r[k]?.trim()) ||
-        (section === 'Evidências' && !r.imagem)
-      )
-        issues.push(section + ' #' + (j + 1) + ' incompleto')
-      if (['Insatisfatório', 'Inconclusivo', 'Não verificado'].includes(r.Situação))
-        issues.push('Verificação ' + (j + 1) + ' • ' + r.Situação)
     })
   }
   const name = f.Título || title
@@ -142,7 +105,9 @@ export function DocsGenerator() {
         <div className="mb-5 print:hidden">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="overline text-petrol">INSPRESSÃO Docs</p>
+              <p className="overline text-petrol">
+                <Link to="/docs">← Plataforma</Link> · Relatório profissional
+              </p>
               <h1
                 id="step-heading"
                 tabIndex={-1}
@@ -183,6 +148,25 @@ export function DocsGenerator() {
               </select>
             </div>
           </div>
+          {step > 0 && (
+            <div className="my-4 flex gap-1" aria-label={'Etapa ' + step + ' de 8'}>
+              {DOCS_STEPS.map((d) => (
+                <button
+                  key={d.id}
+                  aria-label={'Ir para ' + d.short}
+                  aria-current={step === d.id ? 'step' : undefined}
+                  onClick={() => go(d.id)}
+                  className="flex-1 py-2"
+                >
+                  <span
+                    className={
+                      'block h-1.5 rounded-full ' + (d.id <= step ? 'bg-petrol' : 'bg-slate-200')
+                    }
+                  />
+                </button>
+              ))}
+            </div>
+          )}
           <details className="mt-3 text-sm">
             <summary className="cursor-pointer font-semibold text-petrol">
               Salvar ou abrir arquivo local
@@ -210,13 +194,18 @@ export function DocsGenerator() {
               <p className="mb-6 text-muted-foreground">{DOCS_STEPS[i].description}</p>
               {i === 0 && (
                 <>
-                  {files(true)}
+                  <details open={!guided}>
+                    <summary className="cursor-pointer font-semibold text-petrol">
+                      Salvar ou reutilizar dados da emissora
+                    </summary>
+                    {files(true)}
+                  </details>
                   <Picture logo value={f.imagem} change={(v) => field('imagem', v)} />
                 </>
               )}
               {(i === 3 || i === 4) && model && (
                 <p className="mb-5 rounded-lg bg-slate-50 p-4">
-                  Revisar com o PH conforme construção e serviço • {model.at(-1)}. Defina os pontos
+                  Revisar com o PLH conforme construção e serviço • {model.at(-1)}. Defina os pontos
                   conforme mecanismos de dano e histórico no croqui aprovado.
                 </p>
               )}
@@ -229,19 +218,56 @@ export function DocsGenerator() {
               )}
               {i === 5 && (
                 <p className="mb-4 text-sm">
+                  {f.Equipamento === 'Caldeira'
+                    ? 'Inclua fotos do exame interno. '
+                    : f.Equipamento === 'Vaso de pressão'
+                      ? 'Inclua fotos das anomalias internas e externas. Se não houver, registre no índice. '
+                      : f.Equipamento === 'Tanque metálico'
+                        ? 'Identifique as anomalias internas e externas por foto ou localização e relacione os certificados de sobrepressão e vácuo. '
+                        : 'Informe a localização ou foto das anomalias externas significativas. '}
                   Até 20 imagens por documento. As cópias são reduzidas para o PDF. Mantenha os
                   originais em arquivo protegido.
                 </p>
               )}
+              {guided && i === 3 && (
+                <p className="mb-4 rounded-lg bg-slate-50 p-3 text-sm">
+                  Se registrar espessuras, adicione o instrumento ao fim desta etapa. Para ensaios e
+                  verificações, informe o procedimento adotado e o respectivo resultado.
+                </p>
+              )}
+              {guided && i === 4 && (
+                <p className="mb-4 text-sm text-petrol">
+                  Se não houve medição, indique o motivo no escopo. Se houve, registre cada ponto e
+                  o instrumento da etapa anterior.
+                </p>
+              )}
               <Fields
-                keysList={i === 0 ? ['Título', ...keys[i]] : keys[i]}
+                keysList={guided ? required[i] : i === 0 ? ['Título', ...keys[i]] : keys[i]}
                 values={f}
                 change={changeField}
                 long={[3, 5, 6].includes(i)}
               />
+              {guided && (extra.length > 0 || i === 0) && (
+                <details open={i === 4 || i === 5} className="mt-4 rounded-lg border p-4">
+                  <summary className="mb-2 cursor-pointer text-sm font-semibold text-petrol">
+                    {i === 0
+                      ? 'Personalizar título'
+                      : i === 4
+                        ? 'Registrar método e cobertura'
+                        : 'Dados complementares'}
+                  </summary>
+                  <Fields
+                    keysList={i === 0 ? ['Título', ...extra] : extra}
+                    values={f}
+                    change={changeField}
+                  />
+                </details>
+              )}
               {i === 2 && model && (
-                <div className="mt-6 rounded-xl bg-teal-50 p-4">
-                  <h3 className="mb-2 font-bold">Parâmetros do memorial</h3>
+                <details open={!guided} className="mt-6 rounded-xl bg-teal-50 p-4">
+                  <summary className="mb-2 cursor-pointer font-bold">
+                    Parâmetros do memorial
+                  </summary>
                   <p className="mb-3">
                     Preencha apenas os dados aplicáveis. Use a condição corroída e o código da
                     placa. S e eficiências exigem fonte documental. Reserva zero deve ser explícita.
@@ -249,7 +275,7 @@ export function DocsGenerator() {
                   </p>
                   <Fields keysList={params[f.Equipamento]} values={f} change={field} />
                   <p className="mt-3">{equipment(f)}</p>
-                </div>
+                </details>
               )}
               {i === 4 && (
                 <Analysis
@@ -288,10 +314,23 @@ export function DocsGenerator() {
                         )}
                         <Fields
                           asset={f.Equipamento}
-                          keysList={columns[k]}
+                          keysList={guided && k === 'Pontos' ? columns[k].slice(0, 7) : columns[k]}
                           values={r}
                           change={change}
                         />
+                        {guided && k === 'Pontos' && (
+                          <details className="mt-4">
+                            <summary className="mb-3 cursor-pointer font-semibold text-petrol">
+                              Calcular mínima, posicionar ou comparar histórico
+                            </summary>
+                            <Fields
+                              asset={f.Equipamento}
+                              keysList={columns[k].slice(7)}
+                              values={r}
+                              change={change}
+                            />
+                          </details>
+                        )}
                       </div>
                     )
                   })}
@@ -300,7 +339,17 @@ export function DocsGenerator() {
                     disabled={k === 'Evidências' && (lists[k]?.length ?? 0) >= 20}
                     onClick={() => rows(k, (a) => [...a, {}])}
                   >
-                    + Adicionar registro
+                    {guided
+                      ? '+ Adicionar ' +
+                        {
+                          Instrumentos: 'instrumento',
+                          Verificações: 'verificação',
+                          Ensaios: 'ensaio',
+                          Dispositivos: 'dispositivo',
+                          Pontos: 'ponto',
+                          Evidências: 'foto',
+                        }[k]
+                      : '+ Adicionar registro'}
                   </Button>
                 </div>
               ))}
@@ -309,14 +358,50 @@ export function DocsGenerator() {
           {i === 7 && (
             <>
               <div className="print:hidden">
-                <details className="mb-4 rounded-lg bg-amber-50 p-4">
-                  <summary className="cursor-pointer font-semibold">
-                    Conferir dados da minuta
-                  </summary>
-                  {issues.map((s, index) => (
-                    <p key={index}>{s}</p>
+                <div className="mb-5 rounded-xl bg-slate-50 p-4 text-sm">
+                  <p className="font-bold text-navy">
+                    {missing
+                      ? 'Minuta · ' + missing + ' pendência(s)'
+                      : ready
+                        ? 'Para assinatura profissional'
+                        : 'Revisão profissional'}
+                  </p>
+                  {reference && (
+                    <p className="my-2">Confira o item {reference} da NR-13 e a versão em vigor.</p>
+                  )}
+                  {issues.map(
+                    (list, j) =>
+                      list.length > 0 && (
+                        <button
+                          key={j}
+                          className="mt-2 block w-full rounded border bg-white p-3 text-left"
+                          onClick={() => go(j + 1)}
+                        >
+                          <span className="font-semibold text-petrol">
+                            {DOCS_STEPS[j].short} · Corrigir →{' '}
+                          </span>
+                          {list.join(' · ')}
+                        </button>
+                      ),
+                  )}
+                  {warnings.map((msg, j) => (
+                    <p key={j} className="mt-2 text-amber-900">
+                      {msg}
+                    </p>
                   ))}
-                </details>
+                  {!missing && (
+                    <label className="mt-4 flex items-start gap-3 font-semibold">
+                      <input
+                        type="checkbox"
+                        checked={ready}
+                        onChange={(e) => setApproved(e.target.checked ? data : null)}
+                        className="mt-1 size-4 shrink-0"
+                      />
+                      Confirmo a revisão pelo profissional habilitado dos dados, cálculos, alertas,
+                      anexos, parecer e prazos. Preparar para assinatura.
+                    </label>
+                  )}
+                </div>
                 <Button
                   className="mr-3 mb-2"
                   variant="outline"
@@ -334,7 +419,9 @@ export function DocsGenerator() {
                   className="mr-3 mb-2"
                   onClick={async () => {
                     try {
-                      await (await import('../pdf')).pdf(document.querySelector('.paper')!)
+                      await (
+                        await import('../pdf')
+                      ).pdf(document.querySelector('.paper')!, { ready })
                     } catch {
                       toast.error('Falha ao gerar PDF. Confira imagens ou use Imprimir.')
                     }
@@ -349,27 +436,38 @@ export function DocsGenerator() {
                   <input
                     type="checkbox"
                     checked={appendix}
-                    onChange={(e) => setAppendix(e.target.checked)}
+                    onChange={(e) => {
+                      setAppendix(e.target.checked)
+                      setApproved(null)
+                    }}
                   />{' '}
                   Incluir memória de cálculo detalhada
                 </label>
                 <p className="my-3 text-sm">
-                  O documento requer revisão e assinatura profissional.
+                  O PDF só tem validade após revisão, assinatura e cumprimento das exigências
+                  aplicáveis. Anexe os certificados indicados.
                 </p>
               </div>
-              <article className="paper">
+              <article
+                className="paper"
+                data-footer={[
+                  f['Nº do relatório'],
+                  f.Tag,
+                  f.Revisão && 'Rev. ' + f.Revisão,
+                  f['Empresa emissora'],
+                ]
+                  .filter(Boolean)
+                  .join('   /   ')}
+              >
                 {f.imagem && <img src={f.imagem} alt="Logo" className="mb-5 max-h-20 max-w-48" />}
                 <strong>{f['Empresa emissora']}</strong>
                 <h1>{name}</h1>
                 <p>
                   {f.Equipamento} · {f.Tag} {f.Revisão && '· Rev. ' + f.Revisão}
                 </p>
-                <b>
-                  {issues.length
-                    ? 'MINUTA • SUJEITA À REVISÃO DO PLH'
-                    : 'PARA REVISÃO E ASSINATURA DO PH'}
-                </b>
-                <Analysis data={data} compact={!appendix} />
+                <b>{ready ? 'PARA ASSINATURA DO PLH' : 'MINUTA • SUJEITA À REVISÃO DO PLH'}</b>
+                {reference && <p>Referência documental · NR-13, item {reference}</p>}
+                {lists.Pontos?.length > 0 && <Analysis data={data} compact={!appendix} />}
                 {keys.slice(0, 7).map(
                   (list, j) =>
                     (list.some((k) => f[k]?.trim()) ||
@@ -386,7 +484,10 @@ export function DocsGenerator() {
                           .filter((k) => f[k]?.trim())
                           .map((k) => (
                             <p key={k}>
-                              <strong>{k}</strong> — {f[k] || 'Não informado'}
+                              <strong>{k}</strong> —{' '}
+                              {['Início', 'Fim', 'Data de emissão'].includes(k)
+                                ? f[k].split('-').reverse().join('/')
+                                : f[k]}
                             </p>
                           ))}
                         {sections[j]
@@ -411,23 +512,30 @@ export function DocsGenerator() {
                       </div>
                     ),
                 )}
+                <h2>Assinaturas</h2>
                 <div className="record pt-12">
                   ________________________________
                   <br />
-                  {f['Responsável técnico']} · Assinatura do PH
-                  <br />
-                  <br />
-                  ________________________________
-                  <br />
-                  Equipe participante
+                  {f['Responsável técnico']} · Assinatura do PLH ·{' '}
+                  {f['Título e registro profissional / UF']}
                 </div>
+                {(f['Signatários e funções'] || 'Equipe participante')
+                  .split('\n')
+                  .filter((v) => v.trim() && v.trim() !== f['Responsável técnico']?.trim())
+                  .map((v, index) => (
+                    <div className="record pt-12" key={index}>
+                      ________________________________
+                      <br />
+                      {v}
+                    </div>
+                  ))}
               </article>
             </>
           )}
           {step > 0 && step < 8 && (
             <div className="mt-6 flex justify-between">
-              <Button variant="outline" onClick={() => go(0)}>
-                Voltar à ficha
+              <Button variant="outline" onClick={() => go(guided ? step - 1 : 0)}>
+                {guided && step > 1 ? 'Anterior' : 'Voltar à ficha'}
               </Button>
               <Button onClick={() => go(step + 1)}>Próxima</Button>
             </div>

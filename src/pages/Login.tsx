@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -51,13 +51,18 @@ export default function Login() {
       else form.setError('password', { message: serviceError.message }, { shouldFocus: true })
     }
   }
+  // Links de login salvos quando o gerador ainda exigia uma conta.
+  const returnTo = searchParams.get('returnTo')
+  if (returnTo === '/docs/gerador' || returnTo === '/docs/gerador?modo=guiado') {
+    return <Navigate to={returnTo} replace />
+  }
   return (
     <>
       <Seo title="Entrar" description="Acesse sua conta INSPRESSÃO." path="/entrar" noIndex />
       <AuthShell
         overline="Acesso seguro"
         title="Entrar na INSPRESSÃO"
-        description="Use seu e-mail e sua senha para acessar a plataforma."
+        description="Use sua senha apenas para acessar sua conta pessoal."
         footer={
           <>
             Ainda não tem conta?{' '}
@@ -70,6 +75,12 @@ export default function Login() {
           </>
         }
       >
+        <Link
+          to="/docs"
+          className="mb-6 block rounded-lg bg-petrol p-3 text-center font-semibold text-white"
+        >
+          Acessar plataforma sem cadastro
+        </Link>
         <Form {...form}>
           <form
             noValidate

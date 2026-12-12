@@ -250,8 +250,8 @@ export default function Index() {
                 size="lg"
                 className="bg-orange text-white shadow-lg shadow-orange/15 hover:bg-orange-dark"
               >
-                <Link to="/academia">
-                  Explorar cursos <ArrowRight className="ml-2 size-4" />
+                <Link to="/docs">
+                  Acessar sem cadastro <ArrowRight className="ml-2 size-4" />
                 </Link>
               </Button>
               <Button
@@ -267,7 +267,7 @@ export default function Index() {
               className="mt-8 flex flex-wrap gap-2 text-xs font-semibold text-slate-300"
               role="list"
             >
-              {['NR-13', 'Cursos técnicos', 'Relatórios Word e PDF'].map((item) => (
+              {['NR-13', 'Simulador de inspeção', 'Relatórios Word e PDF'].map((item) => (
                 <li
                   key={item}
                   className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5"

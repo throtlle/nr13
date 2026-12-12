@@ -64,7 +64,7 @@ export default function Signup() {
       <AuthShell
         overline="Nova conta"
         title="Comece sua jornada"
-        description="Crie uma conta para acompanhar a evolução da Academia e do Docs."
+        description="O cadastro é opcional para usar a plataforma de inspeção."
         footer={
           <>
             Já possui conta?{' '}
@@ -77,6 +77,12 @@ export default function Signup() {
         <p className="mb-5 text-sm text-muted-foreground">
           Campos com <span aria-hidden="true">*</span> são obrigatórios.
         </p>
+        <Link
+          to="/docs"
+          className="mb-6 block rounded-lg bg-petrol p-3 text-center font-semibold text-white"
+        >
+          Acessar plataforma sem cadastro
+        </Link>
         <Form {...form}>
           <form
             noValidate
