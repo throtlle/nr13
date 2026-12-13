@@ -47,6 +47,9 @@ export const params: Record<string, string[]> = {
     'W de solda',
     'Y do código',
     geo[5],
+    'Pressão local de trabalho (MPa)',
+    'Temperatura de projeto (°C)',
+    'Fonte de S e E, edição e tabela',
   ],
   Caldeira: [
     'Pressão de operação (kPa)',
@@ -60,6 +63,9 @@ export const params: Record<string, string[]> = {
     'E de qualidade',
     'Y do código',
     geo[5],
+    'Pressão local de trabalho (MPa)',
+    'Temperatura de projeto (°C)',
+    'Fonte de S e E, edição e tabela',
   ],
   'Tanque metálico': [
     'Massa específica (kg/m³)',
@@ -70,6 +76,9 @@ export const params: Record<string, string[]> = {
     geo[2],
     'E de qualidade',
     geo[5],
+    'Temperatura de projeto (°C)',
+    'Fonte de S e E, edição e tabela',
+    'Ano da edição da API 653',
   ],
 }
 export const n = (s?: string) =>
@@ -154,7 +163,7 @@ export function equipment(f: Values) {
     )
   return ''
 }
-export function point(f: Values, r: Values, index: number) {
+export function point(f: Values, r: Values, index: number, sizing = false) {
   const id = r['ID do ponto']?.trim() || '#' + (index + 1)
   const read = n(r['Medida (mm)']),
     manual = n(r['Mínima de referência (mm)'])
@@ -163,7 +172,7 @@ export function point(f: Values, r: Values, index: number) {
     alerts: string[] = []
   let calculated = NaN,
     pressure = NaN
-  if (!pos(read)) alerts.push('Leitura ausente ou inválida')
+  if (!sizing && !pos(read)) alerts.push('Leitura ausente ou inválida')
   if (method && method !== 'Memorial externo') {
     const tube = method === pipe && f.Equipamento === 'Tubulação'
     const cap = method === head && f.Equipamento === vessel
@@ -174,7 +183,8 @@ export function point(f: Values, r: Values, index: number) {
     const R = d / 2,
       D = n(f['D externo (mm)']),
       t = read - c
-    const basic = pos(read) && pos(p) && pos(s) && Number.isFinite(c) && c >= 0 && t > 0
+    const basic =
+      (sizing || (pos(read) && t > 0)) && pos(p) && pos(s) && Number.isFinite(c) && c >= 0
     if (
       method === boiler &&
       f.Equipamento === 'Caldeira' &&
@@ -184,7 +194,7 @@ export function point(f: Values, r: Values, index: number) {
       factor(et) &&
       y >= 0 &&
       y <= 1 &&
-      t < D / 6 &&
+      (sizing || t < D / 6) &&
       p / (2 * (s * et + p * y)) < 1 / 6
     ) {
       calculated = (p * D) / (2 * (s * et + p * y)) + c
@@ -241,7 +251,7 @@ export function point(f: Values, r: Values, index: number) {
       factor(b) &&
       p <= 0.385 * s * e &&
       p <= 1.25 * s * b &&
-      t <= R / 2
+      (sizing || t <= R / 2)
     ) {
       const hoop = (p * R) / (s * e - 0.6 * p),
         axial = (p * R) / (2 * s * b + 0.4 * p)
@@ -278,24 +288,26 @@ export function point(f: Values, r: Values, index: number) {
           ') = ' +
           fmt(axial) +
           ' mm.',
-        't útil = ' +
-          fmt(t) +
-          ' mm. Pressão local teórica min[SE(L)t/(R + 0,6t), 2SE(C)t/(R − 0,4t)] = min(' +
-          fmt(pa) +
-          ', ' +
-          fmt(pb) +
-          ') = ' +
-          fmt(Math.min(pa, pb)) +
-          ' MPa.',
       )
+      if (!sizing)
+        lines.push(
+          't útil = ' +
+            fmt(t) +
+            ' mm. Pressão local teórica min[SE(L)t/(R + 0,6t), 2SE(C)t/(R − 0,4t)] = min(' +
+            fmt(pa) +
+            ', ' +
+            fmt(pb) +
+            ') = ' +
+            fmt(Math.min(pa, pb)) +
+            ' MPa.',
+        )
     } else if (
       basic &&
       cap &&
       pos(d) &&
       factor(e) &&
       2 * s * e > 0.2 * p &&
-      t / d >= 0.002 &&
-      t / d < 0.25 &&
+      (sizing || (t / d >= 0.002 && t / d < 0.25)) &&
       p / (2 * s * e - 0.2 * p) >= 0.002 &&
       p / (2 * s * e - 0.2 * p) < 0.25
     ) {
@@ -314,12 +326,16 @@ export function point(f: Values, r: Values, index: number) {
           fmt(p) +
           ') = ' +
           fmt(calculated - c) +
-          ' mm. t útil = ' +
-          fmt(t) +
-          ' mm. 2SEt/(D + 0,2t) = ' +
-          fmt((2 * s * e * t) / (d + 0.2 * t)) +
-          ' MPa.',
+          ' mm.',
       )
+      if (!sizing)
+        lines.push(
+          't útil = ' +
+            fmt(t) +
+            ' mm. 2SEt/(D + 0,2t) = ' +
+            fmt((2 * s * e * t) / (d + 0.2 * t)) +
+            ' MPa.',
+        )
     } else if (
       basic &&
       tube &&
@@ -329,7 +345,7 @@ export function point(f: Values, r: Values, index: number) {
       y >= 0 &&
       y <= 1 &&
       p / (s * et) <= 0.385 &&
-      t < D / 6 &&
+      (sizing || t < D / 6) &&
       p / (2 * (s * et * w + p * y)) < 1 / 6
     ) {
       calculated = (p * D) / (2 * (s * et * w + p * y)) + c
@@ -422,7 +438,94 @@ export function point(f: Values, r: Values, index: number) {
       }
     }
   }
+  const nominal = n(r['Nominal (mm)'])
+  if (r['Nominal (mm)']?.trim() && !pos(nominal)) alerts.push('Espessura nominal inválida')
+  if (pos(nominal) && pos(read))
+    lines.unshift(
+      'Nominal menos medida = ' +
+        fmt(nominal) +
+        ' − ' +
+        fmt(read) +
+        ' = ' +
+        fmt(nominal - read) +
+        ' mm. Diferença dimensional, sem inferir corrosão.',
+    )
+  if (pos(manual) && pos(read))
+    lines.push(
+      'Medida menos mínima do memorial = ' +
+        fmt(read) +
+        ' − ' +
+        fmt(manual) +
+        ' = ' +
+        fmt(read - manual) +
+        ' mm.',
+    )
+  let height = NaN
+  if (!sizing && pos(calculated)) {
+    const net = read - n(f[geo[5]])
+    const [, , allow, quality, w, y] = params.Tubulação.map((k) => n(f[k]))
+    const diameter = n(f['D externo (mm)'])
+    if (method === pipe || method === boiler) {
+      const factor = method === pipe ? w : 1
+      const inverse = (2 * allow * quality * factor * net) / (diameter - 2 * y * net)
+      if (
+        pos(inverse) &&
+        net < diameter / 6 &&
+        (method !== pipe || inverse / (allow * quality) <= 0.385)
+      ) {
+        pressure = inverse
+        lines.push(
+          'Pressão teórica da parede = 2 × ' +
+            fmt(allow) +
+            ' × ' +
+            fmt(quality) +
+            ' × ' +
+            fmt(factor) +
+            ' × ' +
+            fmt(net) +
+            ' / (' +
+            fmt(diameter) +
+            ' − 2 × ' +
+            fmt(y) +
+            ' × ' +
+            fmt(net) +
+            ') = ' +
+            fmt(pressure) +
+            ' MPa. Espessura útil descontada da parcela adicional.',
+        )
+      } else lines.push('Inversão fora do domínio. Requer avaliação específica.')
+    }
+    if (method === tank && margin <= 1e-9 && pos(net)) {
+      const [, , d, , g, s, e] = params['Tanque metálico'].map((k) => n(f[k]))
+      height = 0.3 + (net * s * e) / (4.9 * d * g)
+      lines.push(
+        'Coluna teórica acima da base do anel = 0,3 + ' +
+          fmt(net) +
+          ' × ' +
+          fmt(s) +
+          ' × ' +
+          fmt(e) +
+          ' / (4,9 × ' +
+          fmt(d) +
+          ' × ' +
+          fmt(g) +
+          ') = ' +
+          fmt(height) +
+          ' m. Não define nível autorizado de enchimento.',
+      )
+    }
+  }
   if (pos(pressure)) {
+    lines.push(
+      'Pressão teórica local menos projeto = ' +
+        fmt(pressure) +
+        ' − ' +
+        fmt(n(f[geo[0]])) +
+        ' = ' +
+        fmt(pressure - n(f[geo[0]])) +
+        ' MPa. Não altera a PMTA.',
+    )
+
     const [work, rating, actual, design] = params[vessel].slice(9, 13).map((k) => n(f[k]))
     if (pos(work)) {
       lines.push(
@@ -451,5 +554,163 @@ export function point(f: Values, r: Values, index: number) {
       if (actual > design) alerts.push('Temperatura acima do projeto')
     }
   }
-  return { id, read, limit, margin, alerts, lines, pressure }
+  if (margin <= 1e-9 && !pos(pressure) && !pos(height))
+    lines.push('Sem modelo de inversão aplicável. Reavaliar o memorial e as condições de serviço.')
+  return { id, read, limit, margin, alerts, lines, pressure, calculated, manual, nominal, height }
+}
+
+export const zone = 'Região do cálculo'
+export const materialSource = 'Fonte de S e E, edição e tabela'
+export const parts = ['Costado', 'Tampo 1', 'Tampo 2', 'Cilindro']
+export function partOf(row: Values) {
+  const id = row['ID do ponto']?.trim() || ''
+  if (row[zone]) return row[zone]
+  if (row[component] === boiler) return parts[3]
+  if (/^TE(C|[0-9]+)$/.test(id)) return parts[1]
+  if (/^TD(C|[0-9]+)$/.test(id)) return parts[2]
+  if (row[component] === shell || /^[A-D](03|06|09|12)$/.test(id)) return parts[0]
+  return ''
+}
+export function partKeys(part: string) {
+  return [
+    'Material',
+    geo[2],
+    materialSource,
+    geo[5],
+    ...(part.startsWith('Tampo') ? ['E do tampo'] : []),
+  ]
+}
+export function inputsFor(f: Values, part: string) {
+  if (!part || !parts.includes(part)) return f
+  const specific = { ...f }
+  for (const k of partKeys(part)) {
+    const v = f[part + ' · ' + k]?.trim()
+    if (v) specific[k] = v
+  }
+  // A different material cannot silently inherit another plate's allowable stress.
+  if (f[part + ' · Material']?.trim() || f[part + ' · ' + geo[2]]?.trim()) {
+    specific[geo[2]] = f[part + ' · ' + geo[2]] || ''
+    specific[materialSource] = f[part + ' · ' + materialSource] || ''
+  }
+  return specific
+}
+
+// The training datasets use point directly. Reports must identify their design basis.
+export function reportPoint(f: Values, r: Values, index: number, sizing = false) {
+  const part = partOf(r)
+  f = inputsFor(f, part)
+  const model = r[component]
+  if (!model || model === 'Memorial externo') return point(f, r, index)
+  const codes: Record<string, string> = {
+    [shell]: 'ASME VIII-1',
+    [head]: 'ASME VIII-1',
+    [pipe]: 'ASME B31.3',
+    [boiler]: 'ASME I',
+    [tank]: 'API 650',
+  }
+  const code = codes[model]
+  const basis = f['Código de projeto e edição']?.trim() || ''
+  const source = f['Fonte de S e E, edição e tabela']?.trim()
+  const year = (s: string) =>
+    /^\d{4}$/.test(s) && Number(s) >= 1900 && Number(s) <= new Date().getFullYear()
+  const api = f['Ano da edição da API 653']?.trim() || ''
+  const missing: string[] = []
+  if (
+    (model === shell || model === head) &&
+    f['Tipo do vaso'] &&
+    !['Horizontal', 'Vertical'].includes(f['Tipo do vaso'])
+  )
+    missing.push('Geometria fora do modelo cilíndrico. Use memorial específico.')
+  if ((model === head || model === shell || model === boiler) && !f.Material?.trim())
+    missing.push('Identifique o material do componente.')
+  if ((model === head || model === shell) && !f['Tipo do vaso'])
+    missing.push('Identifique o tipo do vaso.')
+  const fixedPart = r['Mapa de origem'] ? partOf({ ...r, [zone]: '', [component]: '' }) : ''
+  if (
+    (f.Equipamento === vessel && fixedPart && fixedPart !== part) ||
+    (model === shell && part !== parts[0]) ||
+    (model === head && ![parts[1], parts[2]].includes(part))
+  )
+    missing.push('Confira a região do ponto e a geometria selecionada.')
+  if (model === head) {
+    const key = part
+    if (
+      key
+        ? f[key] !== 'Elipsoidal 2:1'
+        : ['Tampo 1', 'Tampo 2'].some((k) => f[k] !== 'Elipsoidal 2:1')
+    )
+      missing.push(
+        'UG-32 disponível somente para tampo elipsoidal 2:1 identificado. Confira a geometria.',
+      )
+  }
+  if (
+    !code ||
+    !methods[f.Equipamento]?.includes(model) ||
+    !basis.startsWith(code + ' · edição ') ||
+    !year(basis.slice((code + ' · edição ').length))
+  )
+    missing.push(
+      'Modelo restrito a ' +
+        (code || 'código suportado') +
+        ' com edição informada. Confira o prontuário ou use memorial externo.',
+    )
+  if (model === tank && !year(api))
+    missing.push('Informe a edição da API 653 para avaliação em serviço.')
+  if (!source) missing.push('Informe a fonte de S e E, edição e tabela.')
+  const temp = f['Temperatura de projeto (°C)']
+  if (!Number.isFinite(n(temp)))
+    missing.push(
+      'Informe a temperatura de projeto. Para temperatura negativa use memorial externo.',
+    )
+  if (missing.length) {
+    const result = point(f, { ...r, [component]: 'Memorial externo' }, index)
+    result.alerts.unshift(...missing)
+    result.lines.unshift('Cálculo suspenso. ' + missing.join(' '))
+    return result
+  }
+  const result = point(f, r, index, sizing)
+  if (part)
+    result.lines.unshift(
+      part +
+        ' · ' +
+        (f.Material || 'Material não informado') +
+        ' · S = ' +
+        (f[geo[2]] || 'pendente') +
+        ' MPa.',
+    )
+  result.lines.unshift(
+    'Base informada • ' +
+      basis +
+      (model === tank ? ' • API 653 edição ' + api : '') +
+      ' • ' +
+      model +
+      ' • ' +
+      temp +
+      ' °C • ' +
+      source +
+      '. Confirmar aplicabilidade, limites e fatores na edição indicada.',
+  )
+  return result
+}
+
+// Material and design temperature determine the allowable stress. On a change,
+// don't carry the previous stress and its reference into a new calculation.
+export function invalidateStress(
+  f: Values,
+  key: string,
+  value: string,
+  change: (k: string, v: string) => void,
+) {
+  if (f[key] === value) return
+  const prefix = parts.find((p) => key === p + ' · Material')
+  if (
+    !prefix &&
+    !['Temperatura de projeto (°C)', 'Código de projeto e edição', 'Material'].includes(key)
+  )
+    return
+  const prefixes = prefix ? [prefix + ' · '] : ['', ...parts.map((p) => p + ' · ')]
+  for (const p of prefixes) {
+    if (f[p + geo[2]]) change(p + geo[2], '')
+    if (f[p + materialSource]) change(p + materialSource, '')
+  }
 }

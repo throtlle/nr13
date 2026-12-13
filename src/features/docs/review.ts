@@ -1,5 +1,5 @@
 import { columns, groups, models, type Report, type Section } from './types'
-import { component, point, vessel, params, n } from './engineering'
+import { component, reportPoint as point, vessel, params, n } from './engineering'
 
 export const references: Record<keyof typeof models, string> = {
   'Vaso de pressão': '13.5.4.11',
@@ -22,9 +22,7 @@ export const sections: Section[][] = [
 // Metadados complementares e entradas usadas apenas quando houver medições.
 const optional = new Set([
   'Modelo',
-  'Localização na planta',
-  'Material',
-  'Pressão e temperatura de projeto (com unidades)',
+  'Prontuário, desenhos e histórico',
   'Ano',
   'Fabricante',
   'Nº de série',
@@ -59,6 +57,26 @@ export function review({ fields: f, rows }: Report) {
   const keys = groups.map((g, j) => (j === 2 && model ? [...g, ...model.slice(0, -1)] : g))
   const required = keys.map((list, i) =>
     list.filter((k) => {
+      if (
+        type === vessel &&
+        [
+          'Fabricante',
+          'Ano',
+          'Nº de série',
+          'PMTA ou limite aplicável, unidade e fonte',
+          'Classe do fluido',
+          'Volume (m³)',
+          'Diâmetro, geometria e tampos',
+        ].includes(k)
+      )
+        return true
+      if (type === 'Caldeira' && k === 'Produção de vapor (kg/h)') return true
+      if (
+        type === vessel &&
+        ['Tampo 1', 'Tampo 2'].includes(k) &&
+        f['Tipo do vaso']?.startsWith('Outra geometria')
+      )
+        return false
       if (i === 4 && !rows.Pontos?.length) return false
       if (
         type === 'Caldeira' &&
@@ -71,6 +89,25 @@ export function review({ fields: f, rows }: Report) {
   )
   const issues = required.map((list) => list.filter((k) => !f[k]?.trim()))
   const warnings: string[] = []
+  if (type === vessel || type === 'Caldeira') {
+    if (!['Sim', 'Não'].includes(f['Doc Prontuário']))
+      issues[2].push('Informe se o cliente forneceu o prontuário')
+    if (!/^\d{4}$/.test(f.Ano || '') || Number(f.Ano) > new Date().getFullYear())
+      issues[1].push('Confira o ano de fabricação')
+    if (!/\b(19|20)\d{2}\b/.test(f['Código de projeto e edição'] || ''))
+      issues[2].push('Informe o ano de edição do código')
+    if (f['Doc Prontuário'] === 'Não')
+      warnings.push(
+        'Confirmar disponibilidade no estabelecimento. Se inexistente ou extraviado, organizar reconstituição.',
+      )
+  }
+  if (f['Medição de espessura realizada?'] === 'Sim' && !rows.Pontos?.length)
+    issues[4].push('Adicionar as leituras realizadas')
+  if (f['Medição de espessura realizada?'] === 'Não' && rows.Pontos?.length)
+    issues[3].push('Reconciliar medições registradas com o escopo')
+  if (rows.Pontos?.length && rows.Instrumentos?.some((r) => !r.pdf))
+    warnings.push('Confira os certificados de calibração dos instrumentos sem PDF vinculado.')
+
   if (type === 'Caldeira' && Number(f['Anos de uso comprovados']) >= 25) {
     warnings.push(
       'NR-13 · 13.4.4.6 · conferir estudo de maior abrangência e os novos prazos se houver condições de uso.',
@@ -158,6 +195,12 @@ export function review({ fields: f, rows }: Report) {
               .some((other) => other['ID do ponto']?.trim() === row['ID do ponto']?.trim())
           )
             issues[i].push('ID duplicado · ' + result.id)
+          if (
+            !rows.Instrumentos?.some(
+              (r) => r['ID / série']?.trim() === row['Instrumento / ID']?.trim(),
+            )
+          )
+            issues[4].push(result.id + ' · Selecione um instrumento cadastrado')
           if (row[component] && row[component] !== 'Memorial externo')
             warnings.push(result.id + ' · Validar modelo, parâmetros e domínio de aplicação.')
         } else if (

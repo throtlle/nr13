@@ -1,3 +1,4 @@
+import { Comparison } from './Comparison'
 import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
@@ -80,10 +81,12 @@ export function LifeLab({ asset }: { asset: Asset }) {
     now,
     age,
     years: '3',
+    work: String(Number(p) * 0.8),
     temp: storage ? '30' : asset === 'Caldeira' ? '200' : '80',
     g: '0,9',
     limit: '',
     spot: 'M-01',
+    nominal: String(Math.ceil(Number(old))),
   })
   const [stage, go] = useState(0)
   const [mode, select] = useState(0)
@@ -104,6 +107,7 @@ export function LifeLab({ asset }: { asset: Asset }) {
           : 'Diâmetro externo (mm)',
     ],
     ['p', storage ? 'Coluna acima da base do anel (m)' : 'Pressão de projeto local (MPa)'],
+    ...(storage ? [] : [['work', 'Pressão de trabalho local (MPa)']]),
     ['temp', 'Temperatura de projeto (°C)'],
     ...(storage ? [['g', 'Densidade relativa G']] : []),
     ...(external
@@ -113,12 +117,14 @@ export function LifeLab({ asset }: { asset: Asset }) {
           ['e', 'Eficiência E'],
           ['c', 'Parcela adicional C (mm)'],
         ]),
+    ['nominal', 'Espessura nominal (mm)'],
     ['old', 'Anterior (mm)'],
     ['now', 'Atual (mm)'],
     ['years', 'Intervalo (anos)'],
   ]
   const data: Values = {
     Equipamento: asset,
+    'Pressão local de trabalho (MPa)': inputs.work,
     [geo[0]]: inputs.p,
     [geo[1]]: inputs.size,
     [geo[2]]: inputs.s,
@@ -142,6 +148,7 @@ export function LifeLab({ asset }: { asset: Asset }) {
       'ID do ponto': inputs.spot,
       [component]: external ? 'Memorial externo' : model,
       'Medida (mm)': inputs.now,
+      'Nominal (mm)': inputs.nominal,
       'Mínima de referência (mm)': external ? inputs.limit : '',
       [local[2]]: history ? inputs.old : '',
       [local[3]]: history ? inputs.years : '',
@@ -197,6 +204,7 @@ export function LifeLab({ asset }: { asset: Asset }) {
   const results = (
     <>
       <h2>Memória do ponto {inputs.spot}</h2>
+      <Comparison result={res} />
       <p>{hypotheses}</p>
       {[...res.lines, ...res.alerts].map((line) => (
         <p key={line}>{line}</p>
@@ -267,6 +275,7 @@ export function LifeLab({ asset }: { asset: Asset }) {
               </label>
             ))}
           </div>
+          {!bad && <Comparison result={res} />}
           <div className="my-4 rounded-xl bg-teal-50 p-4">
             <p>{ageText}</p>
             {bad ? (

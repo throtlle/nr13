@@ -80,7 +80,7 @@ with sync_playwright() as p, TemporaryDirectory() as temp:
     for button in page.get_by_text('+ Adicionar registro').all():
         button.click()
     step(5)
-    page.get_by_text('+ Adicionar registro').click()
+    page.get_by_text('+ Adicionar ponto').click()
     fill('Medida (mm)','6,2')
     fill('Mínima de referência (mm)','6,4')
     step(6)

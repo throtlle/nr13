@@ -2,7 +2,11 @@ import { blocks } from './output'
 import { Document, Packer, Paragraph, TextRun, ImageRun, Footer, PageNumber } from 'docx'
 export async function word(root: HTMLElement) {
   const children: Paragraph[] = []
+  let inCover = false
   for (const node of await blocks(root)) {
+    if ((inCover && !node.closest('[data-cover]')) || node.dataset.newPage)
+      children.push(new Paragraph({ pageBreakBefore: true }))
+    inCover = !!node.closest('[data-cover]')
     if (node.closest('p') && node.tagName === 'STRONG') continue
     if (node instanceof HTMLImageElement) {
       await node.decode()
@@ -71,7 +75,11 @@ export async function word(root: HTMLElement) {
   })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(await Packer.toBlob(doc))
-  a.download = root.dataset.valve ? 'certificado-valvula.docx' : 'relatorio-inspecao.docx'
+  a.download = root.dataset.dossier
+    ? 'prontuario.docx'
+    : root.dataset.valve
+      ? 'certificado-valvula.docx'
+      : 'relatorio-inspecao.docx'
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 30000)
 }

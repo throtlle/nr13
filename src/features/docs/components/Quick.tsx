@@ -1,5 +1,5 @@
 import { type Report, type Values } from '../types'
-import { point, fmt, component, methods } from '../engineering'
+import { reportPoint as point, fmt, component, methods } from '../engineering'
 import { Fields } from './DocsStepFields'
 import { Button } from '@/components/ui/button'
 import { Trash2, Plus } from 'lucide-react'
@@ -41,8 +41,11 @@ export function Quick({
         <h2 className="text-xl font-bold text-navy">
           Espessuras <span className="text-sm font-normal">(mm)</span>
         </h2>
-        <button className="text-sm font-semibold text-petrol underline" onClick={() => go(5)}>
-          Mapa e histórico
+        <button
+          className="rounded-lg bg-orange-500 p-3 font-bold text-slate-950"
+          onClick={() => go(5)}
+        >
+          Memorial de cálculo e mapa
         </button>
       </div>
       {visible.map((r, j) => {
@@ -50,16 +53,17 @@ export function Quick({
         return (
           <div
             key={j}
-            className="mb-3 grid grid-cols-2 items-end gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-[1fr_2fr_1fr_1fr_6rem_2rem]"
+            className="mb-3 grid grid-cols-2 items-end gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-[1fr_1fr_2fr_1fr_1fr_6rem_2rem]"
           >
             {[
               'ID do ponto',
               'Componente e coordenadas',
+              'Nominal (mm)',
               'Medida (mm)',
               'Mínima de referência (mm)',
             ].map((k, x) => (
               <label key={k} className="min-w-0 text-xs font-semibold text-slate-700">
-                {['Ponto', 'Local', 'Medida', 'Mínima'][x]}
+                {['Ponto', 'Local', 'Nominal', 'Medida', 'Mínima'][x]}
                 <input
                   aria-label={k + ' ' + (j + 1)}
                   autoComplete="off"
@@ -68,6 +72,7 @@ export function Quick({
                     [
                       'P' + (j + 1),
                       'Ex. Costado',
+                      '0,00',
                       '0,00',
                       result.limit ? fmt(result.limit) : '0,00',
                     ][x]

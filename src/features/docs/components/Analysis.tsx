@@ -1,4 +1,5 @@
-import { equipment, local, n, point, fmt } from '../engineering'
+import { Comparison } from './Comparison'
+import { equipment, local, n, reportPoint as point, fmt } from '../engineering'
 import type { Report } from '../types'
 export const books = ['vasos', 'caldeiras', 'tubulacoes', 'tanques']
 export function Analysis({
@@ -18,10 +19,15 @@ export function Analysis({
   const critical = ordered[0]
   const flags = results.filter((r) => r.alerts.length)
   const type = data.fields.Equipamento
+  const rated = n(data.fields['PMTA de placa (MPa)'])
+  const operating = n(data.fields['Pressão local de trabalho (MPa)'])
+  const weakest = results
+    .filter((r) => Number.isFinite(r.pressure))
+    .sort((a, b) => a.pressure - b.pressure)[0]
   return (
     <div className="my-6 rounded-xl border border-teal-700/30 p-4 text-sm">
       <h2 className="text-lg font-bold text-petrol">
-        {compact ? 'Resumo das medições' : 'Memorial automático • conferência'}
+        {compact ? 'Resumo das medições' : 'Memorial de cálculo • conferência'}
       </h2>
       {(!compact ||
         equipment(data.fields).includes(' = ') ||
@@ -31,6 +37,34 @@ export function Analysis({
         {ordered.length} com comparação e {flags.length} com ressalvas.{' '}
         {critical && 'Menor margem em ' + critical.id + ' (' + fmt(critical.margin) + ' mm).'}
       </p>
+      {weakest && (
+        <div data-warning={weakest.pressure < rated || weakest.pressure < operating}>
+          <h3>Pressão calculada por componente</h3>
+          <p>
+            Menor valor entre os pontos calculados · {weakest.id} · {fmt(weakest.pressure)} MPa.
+            Comparação válida para a mesma base de pressão e elevação.
+          </p>
+          {rated > 0 && (
+            <p>
+              Pressão calculada menos PMTA de placa = {fmt(weakest.pressure)} − {fmt(rated)} ={' '}
+              {fmt(weakest.pressure - rated)} MPa.{' '}
+              {weakest.pressure < rated
+                ? 'A parede considerada não demonstra capacidade para a PMTA informada. Avaliar a restrição.'
+                : 'A comparação local não comprova integridade global.'}
+            </p>
+          )}
+          {operating > 0 && (
+            <p>
+              Pressão calculada menos trabalho = {fmt(weakest.pressure)} − {fmt(operating)} ={' '}
+              {fmt(weakest.pressure - operating)} MPa.
+            </p>
+          )}
+          <p>
+            Não altera a pressão máxima de trabalho admissível (PMTA). Conferir temperatura, coluna
+            estática, cargas e componentes não avaliados.
+          </p>
+        </div>
+      )}
       <p>
         {flags.length
           ? 'Ação proposta • revisar os pontos sinalizados, verificar instrumentos e fontes, delimitar o dano, avaliar a integridade e registrar restrições, prazos e evidências para encerramento.'
@@ -99,6 +133,8 @@ export function Analysis({
                     <path d="M30 30 H360 Q440 30 440 110 V200 H370 V120 Q370 100 350 100 H30 Z" />
                   ) : type === 'Tanque metálico' ? (
                     <path d="M70 195V48L250 16L430 48V195Z M70 48H430 M70 95H430 M70 145H430" />
+                  ) : type === 'Vaso de pressão' && data.fields['Tipo do vaso'] === 'Vertical' ? (
+                    <path d="M190 55Q250 -25 310 55V165Q250 245 190 165Z M190 55H310 M190 165H310" />
                   ) : (
                     <>
                       <rect x="32" y="30" width="436" height="160" rx="80" />
@@ -112,7 +148,7 @@ export function Analysis({
                 {results.map((r, i) => {
                   const x = n(rows[i][local[0]]),
                     y = n(rows[i][local[1]])
-                  if (!(x <= 100 && y <= 100)) return null
+                  if (!(x <= 100 && y <= 100) || (!place && !(r.read > 0))) return null
                   return (
                     <g key={i} transform={`translate(${x * 5} ${y * 2.2})`}>
                       <circle r="7" fill={r.alerts.length ? '#bd4529' : '#096965'} />
@@ -140,6 +176,7 @@ export function Analysis({
               <h3 className="font-bold">
                 {i + 1} · {r.id}
               </h3>
+              <Comparison result={r} />
               {compact && (
                 <p>
                   {rows[i]['Componente e coordenadas']} · Medida{' '}

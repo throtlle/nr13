@@ -19,19 +19,59 @@ export async function pdf(
     doc.text(
       simulation
         ? 'SIMULAÇÃO    /    TREINAMENTO    /    SEM VALIDADE TÉCNICA'
-        : certificate
-          ? (ready ? '' : 'MINUTA    /    ') + 'CERTIFICADO    /    VÁLVULA DE SEGURANÇA'
-          : ready
-            ? 'RELATÓRIO DE INSPEÇÃO    /    NR-13'
-            : 'MINUTA    /    RELATÓRIO DE INSPEÇÃO    /    REVISÃO TÉCNICA',
+        : root.dataset.dossier
+          ? (root.dataset.dossier === 'demo'
+              ? 'SIMULAÇÃO    /    SEM VALIDADE TÉCNICA    /    '
+              : ready
+                ? ''
+                : 'MINUTA    /    ') + 'RECONSTITUIÇÃO DE PRONTUÁRIO'
+          : certificate
+            ? (ready ? '' : 'MINUTA    /    ') + 'CERTIFICADO    /    VÁLVULA DE SEGURANÇA'
+            : ready
+              ? 'RELATÓRIO DE INSPEÇÃO    /    NR-13'
+              : 'MINUTA    /    RELATÓRIO DE INSPEÇÃO    /    REVISÃO TÉCNICA',
       17,
       20,
     )
     doc.text(String(doc.getNumberOfPages()).padStart(2, '0'), 193, 20, { align: 'right' })
     y = 31
   }
+  const cover = root.querySelector<HTMLElement>('[data-cover]')
+  if (cover) {
+    doc.setFillColor('#09293F').rect(0, 69, 210, 122, 'F')
+    doc.setFillColor('#FD7617').rect(17, 83, 27, 2, 'F')
+    const logos = cover.querySelectorAll('img')
+    for (const [i, img] of Array.from(logos).entries()) {
+      await img.decode()
+      const scale = Math.min(68 / img.naturalWidth, 29 / img.naturalHeight)
+      doc.addImage(
+        img.src,
+        i ? 193 - img.naturalWidth * scale : 17,
+        20,
+        img.naturalWidth * scale,
+        img.naturalHeight * scale,
+      )
+    }
+    const line = (query: string, y: number, size: number, color: string, max = 2) => {
+      const raw = cover.querySelector<HTMLElement>(query)?.innerText?.trim()
+      if (!raw) return
+      doc.setFont('helvetica', 'bold').setFontSize(size).setTextColor(color)
+      doc.text(doc.splitTextToSize(raw, 175).slice(0, max), 17, y)
+    }
+    line('strong', 60, 12, '#0B6B69', 1)
+    line('b', 96, 10, '#FFAB63')
+    line('h1', 116, 24, '#FFFFFF')
+    line('p', 148, 16, '#FFFFFF')
+    line('p:nth-of-type(3)', 175, 11, '#BDEFE3')
+    line('h2', 211, 17, '#093450')
+    line('p:nth-of-type(2)', 230, 11, '#33536B')
+    line('h3', 253, 13, '#0B6B69')
+    line('p:nth-of-type(4)', 266, 10, '#33536B')
+    doc.addPage()
+  }
   start()
   for (const node of await blocks(root)) {
+    if (cover?.contains(node)) continue
     if (node.dataset.newPage) {
       doc.addPage()
       start()
@@ -86,7 +126,9 @@ export async function pdf(
         start()
       }
       doc
-        .setTextColor(heading ? '#006E70' : '#172F44')
+        .setTextColor(
+          node.closest('[data-warning=true]') ? '#C2410C' : heading ? '#006E70' : '#172F44',
+        )
         .setFont('helvetica', heading || node.tagName === 'B' ? 'bold' : 'normal')
         .setFontSize(size)
       doc.text(line, 17, y)
@@ -107,12 +149,18 @@ export async function pdf(
   }
   embedFiles(doc, files)
   doc.save(
-    simulation
-      ? 'simulacao-' + simulation + '.pdf'
-      : certificate
-        ? (ready ? '' : 'minuta-') + 'certificado-valvula.pdf'
+    root.dataset.dossier
+      ? root.dataset.dossier === 'demo'
+        ? 'exemplo-prontuario.pdf'
         : ready
-          ? 'relatorio-inspecao.pdf'
-          : 'minuta-inspecao.pdf',
+          ? 'prontuario.pdf'
+          : 'minuta-prontuario.pdf'
+      : simulation
+        ? 'simulacao-' + simulation + '.pdf'
+        : certificate
+          ? (ready ? '' : 'minuta-') + 'certificado-valvula.pdf'
+          : ready
+            ? 'relatorio-inspecao.pdf'
+            : 'minuta-inspecao.pdf',
   )
 }

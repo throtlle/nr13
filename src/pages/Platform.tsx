@@ -33,8 +33,8 @@ export default function Platform() {
               Relatório profissional
             </h2>
             <p className="mt-2 max-w-lg text-sm leading-6 text-slate-200">
-              Use seus dados, logotipo e medições. Revise o documento e baixe em PDF ou Word para
-              assinatura.
+              Comece pela placa. Registre exames e certificados, marque os pontos no desenho e
+              confira o memorial. Exporte em PDF ou Word com os logotipos da emissora e do cliente.
             </p>
           </div>
           <div className="relative flex flex-wrap gap-3">
@@ -54,6 +54,18 @@ export default function Platform() {
             </Button>
           </div>
         </section>
+        <Link
+          to="/docs/gerador?exemplo=prontuario"
+          className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-orange-100 p-5 font-bold text-orange-950"
+        >
+          <span>
+            Ver prontuário calculado · VP-034
+            <span className="mt-1 block text-sm font-normal">
+              Altere as espessuras do vaso de pressão e baixe o exemplo em PDF ou Word.
+            </span>
+          </span>
+          <ArrowRight className="shrink-0" size={18} />
+        </Link>
         <Link
           className="mt-4 flex items-center justify-between rounded-xl border border-petrol/30 bg-teal-50 p-5 font-bold text-petrol"
           to="/docs/gerador?equipamento=valvula"
