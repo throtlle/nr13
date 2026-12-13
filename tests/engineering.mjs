@@ -153,3 +153,23 @@ test('Alteração de temperatura remove tensão e referência antigas em todas a
  assert.equal(fields[prefix+materialSource],'')
  }
 })
+
+import {nextDate,validity,validityText,checkDates,pressureComparison,rating,working} from '../src/features/docs/inspection.ts'
+test('Prazo do parecer depende da conclusão e não libera indiscriminadamente',()=>{
+ const f={Início:'2026-03-02',Fim:'2026-03-03','Data de emissão':'2026-03-10',[nextDate]:'2027-02-28'}
+ const key='Parecer do profissional habilitado'
+ assert.equal(validityText(f),'A definir pelo PLH')
+ f[key]='Integridade demonstrada até a próxima inspeção nas condições registradas'
+ assert.equal(validityText(f),'28/02/2027')
+ assert.deepEqual(checkDates(f),[])
+ f[key]='Integridade não demonstrada · manter fora de serviço'
+ assert.equal(validityText(f),'Sem liberação para operar')
+ assert.ok(checkDates({...f,[validity]:f[nextDate]}).length)
+ for(const date of ['2026-02-29',f.Fim,'2025-01-01'])assert.ok(checkDates({...f,[nextDate]:date}).length)
+})
+test('Compara PMTA de placa e trabalho mesmo sem modelo de cálculo',()=>{
+ const f={Equipamento:vessel,[rating]:'1,55',[working]:'0,80'}
+ close(pressureComparison(f).margin,.75)
+ assert.ok(pressureComparison({...f,[working]:'1,6'}).margin<0)
+ assert.equal(pressureComparison({...f,[working]:''}),undefined)
+})

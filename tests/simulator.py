@@ -79,9 +79,11 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
         section.locator('select').nth(1).select_option(label='Periódica')
         section.locator('input[type=file]').last.set_input_files('public/og-image.png')
         page.locator('img[alt=Logotipo]').wait_for()
-        vals={'Ano':'2019','Código de projeto e edição':'Código de aula · edição 2019','Volume (m³)':'1','Nominal (mm)':'8','Leitura anterior (mm)':'6,6','Intervalo comparável (anos)':'2','Taxa histórica validada (mm/ano)':'0,25','Posição X (%)':'30','Posição Y (%)':'50','Instrumento / ID':'UT-01','ID / série':'UT-01','Medida (mm)':'6,20','Mínima de referência (mm)':'6,40','Empresa emissora':'Emissora teste','CNPJ da emissora':'11.222.333/0001-81','Cliente':'Cliente teste','CNPJ do cliente':'04.252.011/0001-10','Tag':'VP-900','Responsável técnico':'RT Exemplo','Signatários e funções':'Técnico A\nTécnico B'}
+        vals={'Pressão local de trabalho (MPa)':'0,8','PMTA de placa (MPa)':'1,55','Ano':'2019','Código de projeto e edição':'Código de aula · edição 2019','Volume (m³)':'1','Nominal (mm)':'8','Leitura anterior (mm)':'6,6','Intervalo comparável (anos)':'2','Taxa histórica validada (mm/ano)':'0,25','Posição X (%)':'30','Posição Y (%)':'50','Instrumento / ID':'UT-01','ID / série':'UT-01','Medida (mm)':'6,20','Mínima de referência (mm)':'6,40','Empresa emissora':'Emissora teste','CNPJ da emissora':'11.222.333/0001-81','Cliente':'Cliente teste','CNPJ do cliente':'04.252.011/0001-10','Tag':'VP-900','Responsável técnico':'RT Exemplo','Signatários e funções':'Técnico A\nTécnico B'}
         for i in range(1,8):
             if i==2:
+                page.get_by_label('Foto geral do equipamento',exact=False).set_input_files('public/og-image.png')
+                page.locator('img[alt="Foto geral do equipamento"]').wait_for()
                 section.locator('input[type=file]').last.set_input_files('public/og-image.png')
             if i==3:
                 page.get_by_label('Disponível · Prontuário',exact=True).select_option('Não')
@@ -101,7 +103,9 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
             fits()
             for field in section.locator('input[type=text]:visible,textarea:visible,input[type=date]:visible').all():
                 label=field.get_attribute('aria-label')
-                field.fill('2026-05-15' if field.get_attribute('type')=='date' else vals.get(label,'EXEMPLO'))
+                if field.get_attribute('type')=='date':
+                    field.fill({'Início':'2026-05-12','Data de emissão':'2026-05-18','Data prevista da próxima inspeção':'2027-05-15','Validade do parecer até':'2027-05-10'}.get(label,'2026-05-15'))
+                else:field.fill(vals.get(label,'EXEMPLO'))
             click('Próxima')
         page.locator('.paper').wait_for()
         fits()
@@ -111,6 +115,10 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
         pdf=download('Baixar PDF')
         assert all(label in pdf for label in [*vals['Signatários e funções'].splitlines(),'VP-900','11.222.333/0001-81','04.252.011/0001-10','PARA ASSINATURA',ref,'UT-01','abaixo da referência'])
         assert 'MINUTA' not in pdf and 'V-101' not in pdf
+        pages=[t for t in pdf.split('\f') if t.strip()]
+        for sheet in [pages[0],pages[-1]]:
+            assert all(d in sheet for d in ['12/05/2026','15/05/2026','18/05/2026','15/05/2027','10/05/2027']),sheet
+        assert 'Assinatura do PLH' in pages[-1]
         page.get_by_label('Mais detalhes').select_option('2')
         page.get_by_label('Tag',exact=True).fill('VP-901')
         click('Prévia')
