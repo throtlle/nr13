@@ -36,44 +36,46 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     page.get_by_text('Simulador de inspeção',exact=True).wait_for()
     page.screenshot(path=out/'plataforma.png')
     assert 'V-101' in download('Apostila em PDF')
-    for i,(tag,answer,item) in enumerate(cases):
-        if i==1:
-            page.set_viewport_size(dict(width=375,height=812))
-        fits()
-        page.locator('article a').filter(has_text=tag).click()
-        click('Começar inspeção')
-        page.get_by_role('checkbox').check()
-        opts=page.locator('button[aria-pressed]')
-        opts.nth(1-answer).click()
-        assert page.get_by_text('Ir para medições').is_disabled()
-        opts.nth(answer).click()
-        click('Ir para medições')
-        fits()
-        reading=page.get_by_label('Medida B (mm)')
-        reading.fill('-1')
-        assert page.get_by_text('Ver resultado').is_disabled()
-        reading.fill('2,2')
-        if i==0:
-            page.screenshot(path=out/'simulador.png')
-        click('Ver resultado')
-        assert 'igual ou inferior' in page.locator('.workspace-docs section').inner_text()
-        opts.first.click()
-        assert page.get_by_text('Gerar relatório').is_disabled()
-        opts.last.click()
-        click('Gerar relatório')
-        fits()
-        pdf=download('Baixar PDF da simulação')
-        assert all('SEM VALIDADE TÉCNICA' in p for p in pdf.split('\f') if p.strip())
-        assert all(t in pdf for t in (item,tag,'2,2 mm','Taxa de perda'))
-        click('Trocar equipamento')
-        print(tag,'OK')
+    for i,(tag,_,item) in enumerate(cases+[('VS',0,'13.3.6')]):
+        page.set_viewport_size(dict(width=375 if i in (1,4) else 1360,height=900))
+        for idx in range(3):
+            fits()
+            page.locator('article a').filter(has_text='Iniciar simulação').nth(i).click()
+            opts=page.locator('section button[aria-pressed]')
+            opts.nth(idx).click()
+            click('Começar inspeção')
+            for step,button in enumerate(['Verificar instrumento','Ir para medições','Comparar','Confirmar achado','Emitir parecer','Definir ações','Gerar relatório'],1):
+                fits()
+                for c in page.get_by_role('checkbox').all():c.check()
+                go=page.get_by_role('button',name=button,exact=True)
+                if step==3:
+                    assert go.is_disabled()
+                    fill='Carregar leituras da bancada' if i==4 else 'Carregar leituras do caso'
+                    click(fill)
+                    page.locator('input[id^=ut-]').first.fill('-1')
+                    assert go.is_disabled()
+                    click(fill)
+                    if idx==0:page.screenshot(path=out/(tag+'-mapa.png'))
+                else:
+                    count=opts.count()
+                    answer=(-(step+idx))%count
+                    opts.nth((answer+1)%count).click()
+                    assert go.is_disabled()
+                    opts.nth(answer).click()
+                go.click()
+            fits()
+            pdf=download('Baixar PDF da simulação')
+            assert all('SEM VALIDADE TÉCNICA' in p for p in pdf.split('\f') if p.strip())
+            assert all(t in pdf for t in (item,tag,'Plano de ação','Confirmação e parecer')),pdf
+            click('Trocar equipamento')
+            print(tag,idx+1,'OK',flush=True)
     page.on('dialog',lambda d:d.accept())
     for kind,(_,_,ref) in zip(['Vaso de pressão','Caldeira','Tubulação','Tanque metálico'],cases):
         click('Criar relatório')
         assert page.get_by_label('Tag',exact=True).count()==0
         section=page.locator('.workspace-docs section')
         section.locator('select').first.select_option(label=kind)
-        section.locator('select').last.select_option(label='Periódica')
+        section.locator('select').nth(1).select_option(label='Periódica')
         section.locator('input[type=file]').last.set_input_files('public/og-image.png')
         page.locator('img[alt=Logotipo]').wait_for()
         vals={'Instrumento / ID':'UT-01','ID / série':'UT-01','Medida (mm)':'6,20','Mínima de referência (mm)':'6,40','Empresa emissora':'Emissora teste','CNPJ da emissora':'11.222.333/0001-81','Cliente':'Cliente teste','CNPJ do cliente':'04.252.011/0001-10','Tag':'VP-900','Responsável técnico':'RT Exemplo','Signatários e funções':'Técnico A\nTécnico B'}
@@ -88,7 +90,7 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
                 page.locator('img[alt=Evidência]').wait_for()
             fits()
             for field in section.locator('input[type=text]:visible,textarea:visible,input[type=date]:visible').all():
-                label=field.locator('..').inner_text().strip()
+                label=field.get_attribute('aria-label')
                 field.fill('2026-05-15' if field.get_attribute('type')=='date' else vals.get(label,'EXEMPLO'))
             click('Próxima')
         page.locator('.paper').wait_for()

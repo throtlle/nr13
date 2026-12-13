@@ -33,7 +33,7 @@ export function Analysis({
       </p>
       <p>
         {flags.length
-          ? 'Ação proposta • revisar os pontos sinalizados, verificar instrumentos e fontes, delimitar o dano e encaminhar ao PLH.'
+          ? 'Ação proposta • revisar os pontos sinalizados, verificar instrumentos e fontes, delimitar o dano, avaliar a integridade e registrar restrições, prazos e evidências para encerramento.'
           : 'Confrontar resultados com histórico, incerteza e exames complementares. A comparação isolada não autoriza operação.'}
       </p>
       {rows.length > 0 && (

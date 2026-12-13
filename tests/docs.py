@@ -75,7 +75,7 @@ with sync_playwright() as p, TemporaryDirectory() as temp:
     fill('Cliente','Cliente fictício')
     fill('Tag','TESTE-123')
     step(3)
-    page.get_by_label('Volume (m³)').wait_for()
+    page.get_by_label('Volume (m³)',exact=True).wait_for()
     step(4)
     for button in page.get_by_text('+ Adicionar registro').all():
         button.click()

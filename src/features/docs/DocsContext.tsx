@@ -3,8 +3,11 @@ import { useState } from 'react'
 import { decode, profile, type Report, type Section, type Values } from './types'
 import { toast } from 'sonner'
 
-export function useReport() {
-  const [data, set] = useState<Report>({ fields: {}, rows: {} })
+export function useReport(initial?: string) {
+  const [data, set] = useState<Report>({
+    fields: initial ? { Equipamento: initial } : {},
+    rows: {},
+  })
   function field(key: string, value: string) {
     set((d) => ({ ...d, fields: { ...d.fields, [key]: value } }))
   }

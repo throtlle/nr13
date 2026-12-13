@@ -71,6 +71,27 @@ export function review({ fields: f, rows }: Report) {
   )
   const issues = required.map((list) => list.filter((k) => !f[k]?.trim()))
   const warnings: string[] = []
+  if (type === 'Caldeira' && Number(f['Anos de uso comprovados']) >= 25) {
+    warnings.push(
+      'NR-13 · 13.4.4.6 · conferir estudo de maior abrangência e os novos prazos se houver condições de uso.',
+    )
+    for (const k of [
+      'Mecanismos de dano avaliados',
+      'Ensaios e justificativa técnica',
+      'Estudo de integridade · 13.4.4.6',
+      'Vida remanescente, limitações e novos prazos',
+    ])
+      if (!f[k]?.trim()) issues[3].push(k)
+    if (
+      f['Parecer do profissional habilitado']?.startsWith('Integridade demonstrada') &&
+      (!f['Estudo de integridade · 13.4.4.6']?.trim() ||
+        ['Pendente', 'Em revisão', 'Planejado', 'Realizado · informar documento e data'].includes(
+          f['Estudo de integridade · 13.4.4.6'],
+        ) ||
+        f['Vida remanescente, limitações e novos prazos']?.startsWith('Não demonstrada'))
+    )
+      issues[3].push('Identifique o estudo concluído e concilie o parecer')
+  }
   for (const [i, key] of ['CNPJ da emissora', 'CNPJ do cliente'].entries()) {
     if (f[key]?.trim() && !validCnpj(f[key])) issues[i].push(key + ' inválido')
   }

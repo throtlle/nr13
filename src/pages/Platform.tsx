@@ -1,9 +1,8 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Download, FilePenLine, LockKeyhole, Zap } from 'lucide-react'
+import { ArrowRight, FilePenLine, LockKeyhole, Zap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Seo } from '@/components/Seo'
-import { EquipmentArt } from '@/features/docs/components/EquipmentArt'
-import { scenarios } from '@/features/docs/training'
+import { CourseCards } from '@/features/docs/components/CourseCards'
 
 export default function Platform() {
   return (
@@ -55,41 +54,19 @@ export default function Platform() {
             </Button>
           </div>
         </section>
+        <Link
+          className="mt-4 flex items-center justify-between rounded-xl border border-petrol/30 bg-teal-50 p-5 font-bold text-petrol"
+          to="/docs/gerador?equipamento=valvula"
+        >
+          Emitir certificado de válvula de segurança <ArrowRight />
+        </Link>
         <section className="mt-9">
           <h2 className="font-display text-2xl font-bold text-navy">Simulador de inspeção</h2>
           <p className="mt-1 text-slate-600">
-            Escolha um caso fictício. Pratique em cinco etapas e baixe o relatório de treinamento.
+            Cinco cursos com três casos cada. Escolha uma missão e complete as nove etapas para
+            gerar seu relatório de treinamento.
           </p>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {scenarios.map((s) => (
-              <article
-                key={s.slug}
-                className="flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition hover:border-petrol"
-              >
-                <Link to={'/docs/simulador/' + s.slug} className="group flex flex-1 flex-col">
-                  <div className="bg-[#e8f2f6] px-6 py-4">
-                    <EquipmentArt item={s} />
-                  </div>
-                  <div className="flex-1 px-5 pt-5">
-                    <p className="overline text-petrol">{s.tag}</p>
-                    <h3 className="mt-1 text-xl font-bold text-navy">{s.type}</h3>
-                    <p className="mt-1 text-sm text-slate-600">{s.name}</p>
-                  </div>
-                  <span className="mx-5 mb-4 mt-6 flex items-center justify-between font-bold text-petrol group-hover:underline">
-                    Iniciar simulação <ArrowRight size={18} />
-                  </span>
-                </Link>
-                <a
-                  className="flex items-center gap-2 border-t px-5 py-3 text-sm text-slate-600 hover:underline"
-                  href={'/caderno-' + s.slug + '.pdf'}
-                  download
-                >
-                  <Download size={15} />
-                  Apostila em PDF
-                </a>
-              </article>
-            ))}
-          </div>
+          <CourseCards />
         </section>
         <p className="mt-6 text-sm text-slate-600">
           Nenhuma inspeção é salva no servidor. Baixe seu rascunho antes de sair.

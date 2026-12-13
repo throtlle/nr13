@@ -3,8 +3,8 @@ from base64 import b64encode
 from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parents[2] / 'src/assets'
-COLORS = ['#006981', '#b14116', '#2558ac', '#087355']
-LIGHT = ['#27dfef', '#ff944f', '#8ebaff', '#57e0b2']
+COLORS = ['#006981', '#b14116', '#2558ac', '#087355','#6338a0']
+LIGHT = ['#27dfef', '#ff944f', '#8ebaff', '#57e0b2','#c7acff']
 
 
 def brand(prefix):
@@ -12,15 +12,15 @@ def brand(prefix):
 
 
 def cover(k, name, tag):
-    title = ['Vasos de<br>pressão', 'Caldeiras', 'Tubulações', 'Tanques<br>metálicos'][k]
+    title = ['Vasos de<br>pressão', 'Caldeiras', 'Tubulações', 'Tanques<br>metálicos','Válvulas de<br>segurança'][k]
     return f'''<section class="cover" aria-label="{name}">
     <div class="logo"><img src="{brand('logo-corporativo-ip')}"></div>
     <div class="vol">CURSO &nbsp; / &nbsp; 0{k+1}</div>
     <div class="series">INSPRESSÃO &nbsp; + &nbsp; INSPEÇÃO INDUSTRIAL</div>
     <h1>{title}</h1><div class="subtitle">{tag.split(' • ')[1].capitalize()}</div>
     <img class="robot" src="{brand('mascote-robo')}">
-    <div class="foot"><strong>Caderno do aluno</strong><br>Inspeção · Medição de espessura · Cálculo · Relatório
-    <small>NR-13 &nbsp; / &nbsp; EDIÇÃO 02 &nbsp; &nbsp; &nbsp; ESTUDO SUPERVISIONADO &nbsp; • &nbsp; REVISÃO TÉCNICA PENDENTE</small></div>
+    <div class="foot"><strong>Caderno do aluno</strong><br>{'Inspeção · Metrologia · Vedação · Certificado' if k==4 else 'Inspeção · Medição de espessura · Cálculo · Relatório'}
+    <small>NR-13 &nbsp; / &nbsp; EDIÇÃO 03 &nbsp; &nbsp; &nbsp; ESTUDO SUPERVISIONADO &nbsp; • &nbsp; REVISÃO TÉCNICA PENDENTE</small></div>
     </section>'''
 
 

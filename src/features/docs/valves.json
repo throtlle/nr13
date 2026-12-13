@@ -1,0 +1,62 @@
+[
+  {
+    "mission": "Abertura acima da faixa",
+    "tag": "VS-01",
+    "story": "Reservatório de ar. A válvula foi recebida lacrada e há relato de abertura tardia. Pressões manométricas em bar.",
+    "risk": "Confirme identificação, autorização de retirada e continuidade da proteção do vaso. O ensaio é simulado em bancada.",
+    "correct": "Conferir a referência de bancada e registrar a condição recebida antes de qualquer ajuste.",
+    "wrong": "Ajustar até obter o alvo e registrar só a última leitura.",
+    "target": 10,
+    "tol": 0.2,
+    "u": 0.04,
+    "before": 10.34,
+    "after": [
+      10.02,
+      10.04,
+      10.03
+    ],
+    "seat": "Atende ao procedimento de bancada",
+    "action": "Preservar o desvio inicial, registrar a intervenção da oficina e verificar a série final e a vedação.",
+    "proof": "Registro da intervenção, lacre e vínculo com o equipamento protegido."
+  },
+  {
+    "mission": "Resultado na fronteira",
+    "tag": "VS-04",
+    "story": "Caldeira a vapor. O valor de comparação na bancada já foi estabelecido pela engenharia para o meio e a temperatura de ensaio.",
+    "risk": "Confira a correlação entre pressão de ajuste em serviço e referência de bancada. Não transfira a pressão de vapor para um ensaio com outro meio sem a base aplicável.",
+    "correct": "Aplicar a regra de decisão à série corrigida e à incerteza.",
+    "wrong": "Aceitar a leitura mais próxima do alvo e ignorar as demais.",
+    "target": 12,
+    "tol": 0.24,
+    "u": 0.08,
+    "before": 12.31,
+    "after": [
+      12.17,
+      12.18,
+      12.21
+    ],
+    "seat": "Atende ao procedimento de bancada",
+    "action": "Rever capacidade metrológica e repetir por método adequado se o intervalo cruzar a faixa.",
+    "proof": "Orçamento de incerteza e nova série rastreável."
+  },
+  {
+    "mission": "Abertura e vedação",
+    "tag": "VS-09",
+    "story": "Válvula de alívio em serviço líquido. O boletim de sede registra fuga superior ao limite do procedimento em condição especificada.",
+    "risk": "Confirme compatibilidade de materiais e fluido de teste, descontaminação e o critério específico da sede.",
+    "correct": "Avaliar separadamente abertura e fuga pela sede.",
+    "wrong": "Usar a pressão de abertura como prova de estanqueidade.",
+    "target": 6,
+    "tol": 0.12,
+    "u": 0.02,
+    "before": 6.02,
+    "after": [
+      6.01,
+      6,
+      6.02
+    ],
+    "seat": "Fuga acima do limite",
+    "action": "Segregar a peça, investigar condição do obturador e da sede e exigir novo exame de vedação documentado.",
+    "proof": "Laudo de vedação com método, unidade, duração e critério."
+  }
+]

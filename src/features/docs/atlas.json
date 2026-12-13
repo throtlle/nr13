@@ -1,0 +1,1356 @@
+{
+  "vasos": [
+    {
+      "title": "Costado em quatro seções",
+      "origin": "x = 0 na tangência esquerda. Olhe do tampo esquerdo para o direito. Em cada estação, 12 h é o topo, 03 h fica à sua direita, 06 h é o fundo e 09 h fica à esquerda. As vistas circulares são cortes transversais.",
+      "why": "A água se acumula embaixo. Compare B06 com B03, B09 e B12 e depois com A06, C06 e D06. O bocal do dreno precisa de um mapa próprio.",
+      "more": "Se a sonda coincidir com solda, apoio ou obstáculo, documente o desvio e a nova coordenada. Mapeie a faixa adjacente até caracterizar a extensão do sinal.",
+      "art": "<text x=\"330\" y=\"18\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Vista longitudinal  •  x em mm  •  olhar da esquerda para a direita</text><path d=\"M80 38H580Q650 81 580 124H80Q10 81 80 38Z\" stroke=\"#154867\" stroke-width=\"2\" fill=\"#dceef4\"/><path d=\"M80 38v86M580 38v86M16 81H66l-9 -6m9 6-9 6\" stroke=\"#154867\" stroke-width=\"2\" fill=\"none\"/><text x=\"64\" y=\"141\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">0</text><text x=\"599\" y=\"141\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">1200</text><path d=\"M422 124v10h16v-10M416 135h28\" stroke=\"#154867\" stroke-width=\"2\" fill=\"none\"/><text x=\"430\" y=\"150\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Dreno</text><path d=\"M163.33333333333331 33v99\" stroke=\"#a74514\" stroke-width=\"3\" fill=\"none\"/><text x=\"163.33333333333331\" y=\"87\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"17\" font-weight=\"bold\" fill=\"#143b56\">A</text><text x=\"88\" y=\"177\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"16\" font-weight=\"bold\" fill=\"#143b56\">A   ·   x 200</text><circle cx=\"88\" cy=\"253\" r=\"63\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><path d=\"M25 253h126M88 190v126\" stroke=\"#8bb4c4\" stroke-width=\"2\" fill=\"none\"/><text x=\"88\" y=\"258\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"16\" font-weight=\"bold\" fill=\"#143b56\">A</text><path d=\"M330.0 33v99\" stroke=\"#a74514\" stroke-width=\"3\" fill=\"none\"/><text x=\"330.0\" y=\"87\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"17\" font-weight=\"bold\" fill=\"#143b56\">B</text><text x=\"249\" y=\"177\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"16\" font-weight=\"bold\" fill=\"#143b56\">B   ·   x 600</text><circle cx=\"249\" cy=\"253\" r=\"63\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><path d=\"M186 253h126M249 190v126\" stroke=\"#8bb4c4\" stroke-width=\"2\" fill=\"none\"/><text x=\"249\" y=\"258\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"16\" font-weight=\"bold\" fill=\"#143b56\">B</text><path d=\"M455.0 33v99\" stroke=\"#a74514\" stroke-width=\"3\" fill=\"none\"/><text x=\"455.0\" y=\"87\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"17\" font-weight=\"bold\" fill=\"#143b56\">C</text><text x=\"410\" y=\"177\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"16\" font-weight=\"bold\" fill=\"#143b56\">C   ·   x 900</text><circle cx=\"410\" cy=\"253\" r=\"63\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><path d=\"M347 253h126M410 190v126\" stroke=\"#8bb4c4\" stroke-width=\"2\" fill=\"none\"/><text x=\"410\" y=\"258\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"16\" font-weight=\"bold\" fill=\"#143b56\">C</text><path d=\"M559.1666666666667 33v99\" stroke=\"#a74514\" stroke-width=\"3\" fill=\"none\"/><text x=\"559.1666666666667\" y=\"87\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"17\" font-weight=\"bold\" fill=\"#143b56\">D</text><text x=\"571\" y=\"177\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"16\" font-weight=\"bold\" fill=\"#143b56\">D   ·   x 1150</text><circle cx=\"571\" cy=\"253\" r=\"63\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><path d=\"M508 253h126M571 190v126\" stroke=\"#8bb4c4\" stroke-width=\"2\" fill=\"none\"/><text x=\"571\" y=\"258\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"16\" font-weight=\"bold\" fill=\"#143b56\">D</text>",
+      "points": [
+        {
+          "id": "A12",
+          "where": "Costado · x 200 mm · 12 h",
+          "x": 88,
+          "y": 203,
+          "reading": 6.38
+        },
+        {
+          "id": "A03",
+          "where": "Costado · x 200 mm · 03 h",
+          "x": 138,
+          "y": 253,
+          "reading": 6.6
+        },
+        {
+          "id": "A06",
+          "where": "Costado · x 200 mm · 06 h",
+          "x": 88,
+          "y": 303,
+          "reading": 6.43
+        },
+        {
+          "id": "A09",
+          "where": "Costado · x 200 mm · 09 h",
+          "x": 38,
+          "y": 253,
+          "reading": 6.78
+        },
+        {
+          "id": "B12",
+          "where": "Costado · x 600 mm · 12 h",
+          "x": 249,
+          "y": 203,
+          "reading": 6.48
+        },
+        {
+          "id": "B03",
+          "where": "Costado · x 600 mm · 03 h",
+          "x": 299,
+          "y": 253,
+          "reading": 6.83
+        },
+        {
+          "id": "B06",
+          "where": "Costado · x 600 mm · 06 h",
+          "x": 249,
+          "y": 303,
+          "reading": 6.2
+        },
+        {
+          "id": "B09",
+          "where": "Costado · x 600 mm · 09 h",
+          "x": 199,
+          "y": 253,
+          "reading": 6.88
+        },
+        {
+          "id": "C12",
+          "where": "Costado · x 900 mm · 12 h",
+          "x": 410,
+          "y": 203,
+          "reading": 6.8
+        },
+        {
+          "id": "C03",
+          "where": "Costado · x 900 mm · 03 h",
+          "x": 460,
+          "y": 253,
+          "reading": 6.93
+        },
+        {
+          "id": "C06",
+          "where": "Costado · x 900 mm · 06 h",
+          "x": 410,
+          "y": 303,
+          "reading": 6.63
+        },
+        {
+          "id": "C09",
+          "where": "Costado · x 900 mm · 09 h",
+          "x": 360,
+          "y": 253,
+          "reading": 6.98
+        },
+        {
+          "id": "D12",
+          "where": "Costado · x 1150 mm · 12 h",
+          "x": 571,
+          "y": 203,
+          "reading": 6.68
+        },
+        {
+          "id": "D03",
+          "where": "Costado · x 1150 mm · 03 h",
+          "x": 621,
+          "y": 253,
+          "reading": 6.5
+        },
+        {
+          "id": "D06",
+          "where": "Costado · x 1150 mm · 06 h",
+          "x": 571,
+          "y": 303,
+          "reading": 6.73
+        },
+        {
+          "id": "D09",
+          "where": "Costado · x 1150 mm · 09 h",
+          "x": 521,
+          "y": 253,
+          "reading": 6.43
+        }
+      ],
+      "mission": "Condensado na geratriz inferior",
+      "target": "B06",
+      "now": 6.2,
+      "limit": 5.8,
+      "previous": 6.6,
+      "low": 5.7,
+      "story": "A drenagem tem falhas e há cavidades na faixa molhada.",
+      "correct": "Comparar o fundo com as laterais e ampliar em torno do dreno.",
+      "wrong": "Medir apenas o topo, onde a pintura está íntegra.",
+      "action": "Mapear a profundidade e o espaçamento das cavidades, verificar a drenagem e avaliar a área local.",
+      "proof": "Mapa ampliado e registro de correção da drenagem."
+    },
+    {
+      "title": "Dois tampos, duas séries",
+      "origin": "A projeção mantém o mesmo sentido do costado. Vendo o tampo direito de fora, inverta esquerda e direita no desenho. TE e TD identificam os tampos. C é o polo. Os códigos 01, 04, 07 e 10 designam as diagonais de meia hora.",
+      "why": "Em cada tampo do exercício, compare polo e oito setores no raio projetado de 270 mm, medido a partir do eixo em vista frontal. Confira no perfil real se o círculo alcança a transição e adicione faixas para coroa, concordância e saia.",
+      "more": "Levante o perfil e o raio de concordância. Se houver uma abertura central, registre o polo como inacessível e mapeie o entorno. Nunca aplique ao tampo o limite do cilindro por conveniência.",
+      "art": "<text x=\"330\" y=\"22\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Projeção axial comum   •   observador à esquerda   →   direita</text><text x=\"168\" y=\"50\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"17\" font-weight=\"bold\" fill=\"#143b56\">Tampo esquerdo  ·  TE</text><circle cx=\"168\" cy=\"183\" r=\"118\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"168\" cy=\"183\" r=\"91\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"168\" cy=\"183\" r=\"66\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><text x=\"492\" y=\"50\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"17\" font-weight=\"bold\" fill=\"#143b56\">Tampo direito  ·  TD</text><circle cx=\"492\" cy=\"183\" r=\"118\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"492\" cy=\"183\" r=\"91\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"492\" cy=\"183\" r=\"66\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/>",
+      "points": [
+        {
+          "id": "TEC",
+          "where": "Tampo esquerdo · polo",
+          "x": 168,
+          "y": 183,
+          "reading": 6.08
+        },
+        {
+          "id": "TE12",
+          "where": "Tampo esquerdo · r projetado 270 mm · 12 h",
+          "x": 168,
+          "y": 92,
+          "reading": 6.43
+        },
+        {
+          "id": "TE01",
+          "where": "Tampo esquerdo · r projetado 270 mm · 01:30 h",
+          "x": 232,
+          "y": 119,
+          "reading": 6.13
+        },
+        {
+          "id": "TE03",
+          "where": "Tampo esquerdo · r projetado 270 mm · 03 h",
+          "x": 259,
+          "y": 183,
+          "reading": 6.48
+        },
+        {
+          "id": "TE04",
+          "where": "Tampo esquerdo · r projetado 270 mm · 04:30 h",
+          "x": 232,
+          "y": 247,
+          "reading": 6.18
+        },
+        {
+          "id": "TE06",
+          "where": "Tampo esquerdo · r projetado 270 mm · 06 h",
+          "x": 168,
+          "y": 274,
+          "reading": 6.53
+        },
+        {
+          "id": "TE07",
+          "where": "Tampo esquerdo · r projetado 270 mm · 07:30 h",
+          "x": 104,
+          "y": 247,
+          "reading": 6.23
+        },
+        {
+          "id": "TE09",
+          "where": "Tampo esquerdo · r projetado 270 mm · 09 h",
+          "x": 77,
+          "y": 183,
+          "reading": 6.58
+        },
+        {
+          "id": "TE10",
+          "where": "Tampo esquerdo · r projetado 270 mm · 10:30 h",
+          "x": 104,
+          "y": 119,
+          "reading": 6.28
+        },
+        {
+          "id": "TDC",
+          "where": "Tampo direito · polo",
+          "x": 492,
+          "y": 183,
+          "reading": 6.63
+        },
+        {
+          "id": "TD12",
+          "where": "Tampo direito · r projetado 270 mm · 12 h",
+          "x": 492,
+          "y": 92,
+          "reading": 6.33
+        },
+        {
+          "id": "TD01",
+          "where": "Tampo direito · r projetado 270 mm · 01:30 h",
+          "x": 556,
+          "y": 119,
+          "reading": 6.68
+        },
+        {
+          "id": "TD03",
+          "where": "Tampo direito · r projetado 270 mm · 03 h",
+          "x": 583,
+          "y": 183,
+          "reading": 6.38
+        },
+        {
+          "id": "TD04",
+          "where": "Tampo direito · r projetado 270 mm · 04:30 h",
+          "x": 556,
+          "y": 247,
+          "reading": 6.08
+        },
+        {
+          "id": "TD06",
+          "where": "Tampo direito · r projetado 270 mm · 06 h",
+          "x": 492,
+          "y": 274,
+          "reading": 5.9
+        },
+        {
+          "id": "TD07",
+          "where": "Tampo direito · r projetado 270 mm · 07:30 h",
+          "x": 428,
+          "y": 247,
+          "reading": 6.13
+        },
+        {
+          "id": "TD09",
+          "where": "Tampo direito · r projetado 270 mm · 09 h",
+          "x": 401,
+          "y": 183,
+          "reading": 6.48
+        },
+        {
+          "id": "TD10",
+          "where": "Tampo direito · r projetado 270 mm · 10:30 h",
+          "x": 428,
+          "y": 119,
+          "reading": 6.18
+        }
+      ],
+      "mission": "Perda na transição do tampo",
+      "target": "TD06",
+      "now": 5.9,
+      "limit": 5.6,
+      "previous": 6.3,
+      "low": 5.4,
+      "story": "Há uma faixa de corrosão entre a coroa e a saia do tampo direito.",
+      "correct": "Conferir perfil e borda de concordância nos dois tampos.",
+      "wrong": "Aplicar diretamente a espessura calculada para o cilindro.",
+      "action": "Verificar geometria após conformação e caracterizar a faixa em direções radial e circunferencial.",
+      "proof": "Perfil dimensional e memória específica do tampo."
+    },
+    {
+      "title": "Dreno, soldas e apoios",
+      "origin": "Na vista inferior do bocal, marque uma seta permanente de orientação no croqui. A direita do observador corresponde ao avanço de x. As posições N ficam no costado adjacente. S1 e S2 ficam nas bordas acessíveis.",
+      "why": "Compare os lados do dreno e do apoio. Sujidade e umidade podem ocultar pites. Registre a face afetada. Mapeie também pescoço, reforço e soldas por método próprio.",
+      "more": "A área sob o berço permanece sem cobertura. Registre a extensão oculta. Um valor ao lado não representa a área de contato. Não mova o vaso para completar a ficha.",
+      "art": "<text x=\"330\" y=\"23\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Dreno visto pela face externa   •   eixo do vaso →</text><circle cx=\"157\" cy=\"167\" r=\"111\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"157\" cy=\"167\" r=\"56\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"157\" cy=\"167\" r=\"40\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><path d=\"M327 73H636V205H327Z\" stroke=\"#154867\" stroke-width=\"2\" fill=\"#dceef4\"/><path d=\"M453 205l-31 60h119l-31-60Z\" stroke=\"#154867\" stroke-width=\"2\" fill=\"#a4c8d5\"/><text x=\"480\" y=\"55\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Borda do berço</text><text x=\"479\" y=\"292\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Área de contato oculta</text>",
+      "points": [
+        {
+          "id": "N12",
+          "where": "Costado · 30 mm da borda da solda do dreno · 12 h",
+          "x": 157,
+          "y": 82,
+          "reading": 6.68
+        },
+        {
+          "id": "N03",
+          "where": "Costado · 30 mm da borda da solda do dreno · 03 h",
+          "x": 242,
+          "y": 167,
+          "reading": 7.03
+        },
+        {
+          "id": "N06",
+          "where": "Costado · 30 mm da borda da solda do dreno · 06 h",
+          "x": 157,
+          "y": 252,
+          "reading": 6.73
+        },
+        {
+          "id": "N09",
+          "where": "Costado · 30 mm da borda da solda do dreno · 09 h",
+          "x": 72,
+          "y": 167,
+          "reading": 7.08
+        },
+        {
+          "id": "S1",
+          "where": "Antes do berço · x 300 mm · 06 h",
+          "x": 412,
+          "y": 183,
+          "reading": 6.78
+        },
+        {
+          "id": "S2",
+          "where": "Depois do berço · x 480 mm · 06 h",
+          "x": 550,
+          "y": 183,
+          "reading": 6.5
+        }
+      ],
+      "mission": "Umidade junto ao berço",
+      "target": "S2",
+      "now": 6.5,
+      "limit": 5.8,
+      "previous": 6.6,
+      "low": 6.2,
+      "story": "A pintura está rompida na borda do berço. A interface de contato ficou oculta.",
+      "correct": "Delimitar a área sem cobertura e planejar exame de contato.",
+      "wrong": "Considerar o valor ao lado como representativo de toda a área oculta.",
+      "action": "Planejar acesso com engenharia de suportação e verificar a região antes da conclusão.",
+      "proof": "Plano de acesso e laudo da área de contato."
+    }
+  ],
+  "caldeiras": [
+    {
+      "title": "Casco em quatro seções",
+      "origin": "x = 0 no plano do espelho dianteiro. Olhe do queimador para a traseira. Em cada estação, 12 h é o topo, 03 h fica à sua direita, 06 h é o fundo e 09 h fica à esquerda. As vistas circulares são cortes transversais.",
+      "why": "No casco, compare a zona de vapor com a parte inferior sob depósitos. Confronte o perfil com a linha de nível e o lado da água.",
+      "more": "Se a sonda coincidir com solda, apoio ou obstáculo, documente o desvio e a nova coordenada. Mapeie a faixa adjacente até caracterizar a extensão do sinal.",
+      "art": "<text x=\"330\" y=\"18\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Vista longitudinal  •  x em mm  •  olhar da esquerda para a direita</text><path d=\"M80 38H580V124H80Z\" stroke=\"#154867\" stroke-width=\"2\" fill=\"#dceef4\"/><path d=\"M80 62H580M80 76H580M80 100H580\" stroke=\"#ce641d\" stroke-width=\"6\" fill=\"none\"/><path d=\"M80 38v86M580 38v86M16 81H66l-9 -6m9 6-9 6\" stroke=\"#154867\" stroke-width=\"2\" fill=\"none\"/><text x=\"64\" y=\"141\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">0</text><text x=\"599\" y=\"141\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">3000</text><path d=\"M155.0 33v99\" stroke=\"#a74514\" stroke-width=\"3\" fill=\"none\"/><text x=\"155.0\" y=\"87\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"17\" font-weight=\"bold\" fill=\"#143b56\">A</text><text x=\"88\" y=\"177\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"16\" font-weight=\"bold\" fill=\"#143b56\">A   ·   x 450</text><circle cx=\"88\" cy=\"253\" r=\"63\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><path d=\"M25 253h126M88 190v126\" stroke=\"#8bb4c4\" stroke-width=\"2\" fill=\"none\"/><text x=\"88\" y=\"258\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"16\" font-weight=\"bold\" fill=\"#143b56\">A</text><path d=\"M263.33333333333337 33v99\" stroke=\"#a74514\" stroke-width=\"3\" fill=\"none\"/><text x=\"263.33333333333337\" y=\"87\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"17\" font-weight=\"bold\" fill=\"#143b56\">B</text><text x=\"249\" y=\"177\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"16\" font-weight=\"bold\" fill=\"#143b56\">B   ·   x 1100</text><circle cx=\"249\" cy=\"253\" r=\"63\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><path d=\"M186 253h126M249 190v126\" stroke=\"#8bb4c4\" stroke-width=\"2\" fill=\"none\"/><text x=\"249\" y=\"258\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"16\" font-weight=\"bold\" fill=\"#143b56\">B</text><path d=\"M405.0 33v99\" stroke=\"#a74514\" stroke-width=\"3\" fill=\"none\"/><text x=\"405.0\" y=\"87\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"17\" font-weight=\"bold\" fill=\"#143b56\">C</text><text x=\"410\" y=\"177\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"16\" font-weight=\"bold\" fill=\"#143b56\">C   ·   x 1950</text><circle cx=\"410\" cy=\"253\" r=\"63\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><path d=\"M347 253h126M410 190v126\" stroke=\"#8bb4c4\" stroke-width=\"2\" fill=\"none\"/><text x=\"410\" y=\"258\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"16\" font-weight=\"bold\" fill=\"#143b56\">C</text><path d=\"M530.0 33v99\" stroke=\"#a74514\" stroke-width=\"3\" fill=\"none\"/><text x=\"530.0\" y=\"87\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"17\" font-weight=\"bold\" fill=\"#143b56\">D</text><text x=\"571\" y=\"177\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"16\" font-weight=\"bold\" fill=\"#143b56\">D   ·   x 2700</text><circle cx=\"571\" cy=\"253\" r=\"63\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><path d=\"M508 253h126M571 190v126\" stroke=\"#8bb4c4\" stroke-width=\"2\" fill=\"none\"/><text x=\"571\" y=\"258\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"16\" font-weight=\"bold\" fill=\"#143b56\">D</text>",
+      "points": [
+        {
+          "id": "A12",
+          "where": "Casco · x 450 mm · 12 h",
+          "x": 88,
+          "y": 203,
+          "reading": 12.6
+        },
+        {
+          "id": "A03",
+          "where": "Casco · x 450 mm · 03 h",
+          "x": 138,
+          "y": 253,
+          "reading": 12.13
+        },
+        {
+          "id": "A06",
+          "where": "Casco · x 450 mm · 06 h",
+          "x": 88,
+          "y": 303,
+          "reading": 11.83
+        },
+        {
+          "id": "A09",
+          "where": "Casco · x 450 mm · 09 h",
+          "x": 38,
+          "y": 253,
+          "reading": 12.18
+        },
+        {
+          "id": "B12",
+          "where": "Casco · x 1100 mm · 12 h",
+          "x": 249,
+          "y": 203,
+          "reading": 11.88
+        },
+        {
+          "id": "B03",
+          "where": "Casco · x 1100 mm · 03 h",
+          "x": 299,
+          "y": 253,
+          "reading": 12.23
+        },
+        {
+          "id": "B06",
+          "where": "Casco · x 1100 mm · 06 h",
+          "x": 249,
+          "y": 303,
+          "reading": 11.6
+        },
+        {
+          "id": "B09",
+          "where": "Casco · x 1100 mm · 09 h",
+          "x": 199,
+          "y": 253,
+          "reading": 12.28
+        },
+        {
+          "id": "C12",
+          "where": "Casco · x 1950 mm · 12 h",
+          "x": 410,
+          "y": 203,
+          "reading": 12.4
+        },
+        {
+          "id": "C03",
+          "where": "Casco · x 1950 mm · 03 h",
+          "x": 460,
+          "y": 253,
+          "reading": 12.33
+        },
+        {
+          "id": "C06",
+          "where": "Casco · x 1950 mm · 06 h",
+          "x": 410,
+          "y": 303,
+          "reading": 12.03
+        },
+        {
+          "id": "C09",
+          "where": "Casco · x 1950 mm · 09 h",
+          "x": 360,
+          "y": 253,
+          "reading": 12.38
+        },
+        {
+          "id": "D12",
+          "where": "Casco · x 2700 mm · 12 h",
+          "x": 571,
+          "y": 203,
+          "reading": 12.08
+        },
+        {
+          "id": "D03",
+          "where": "Casco · x 2700 mm · 03 h",
+          "x": 621,
+          "y": 253,
+          "reading": 11.78
+        },
+        {
+          "id": "D06",
+          "where": "Casco · x 2700 mm · 06 h",
+          "x": 571,
+          "y": 303,
+          "reading": 12.1
+        },
+        {
+          "id": "D09",
+          "where": "Casco · x 2700 mm · 09 h",
+          "x": 521,
+          "y": 253,
+          "reading": 11.83
+        }
+      ],
+      "mission": "Depósito no lado da água",
+      "target": "B06",
+      "now": 11.6,
+      "limit": 11.2,
+      "previous": 11.9,
+      "low": 11.1,
+      "story": "Após limpeza liberada ficaram depressões no casco sob os depósitos.",
+      "correct": "Cruzar a faixa inferior com o registro de qualidade de água.",
+      "wrong": "Examinar só a fuligem no lado dos gases.",
+      "action": "Caracterizar perda sob depósitos, conferir condições de tratamento e verificar controles de nível.",
+      "proof": "Perfil do casco, análises da água e registros funcionais."
+    },
+    {
+      "title": "Espelhos e ligamentos",
+      "origin": "Vista projetada da frente para trás. Ao mudar de extremidade, confirme a coluna de referência no desenho. Os marcadores ficam na chapa entre furos e não no interior dos tubos.",
+      "why": "Busque indicações lineares, sinais de vazamento e obstruções nas ligações. Só faça leitura no ligamento se houver superfície útil e técnica demonstrada.",
+      "more": "O espelho pode exigir avaliação como placa, incluindo furos e estais. Separe o exame de soldas. Se a técnica não resolver a região, registre a limitação e escolha exame complementar.",
+      "art": "<text x=\"330\" y=\"23\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Vista frontal comum  •  fileiras de cima para baixo  •  colunas da esquerda para a direita</text><circle cx=\"164\" cy=\"178\" r=\"128\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><text x=\"164\" y=\"318\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"16\" font-weight=\"bold\" fill=\"#143b56\">Dianteiro</text><circle cx=\"88\" cy=\"117\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"126\" cy=\"117\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"164\" cy=\"117\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"202\" cy=\"117\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"240\" cy=\"117\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"88\" cy=\"153\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"126\" cy=\"153\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"164\" cy=\"153\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"202\" cy=\"153\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"240\" cy=\"153\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"88\" cy=\"189\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"126\" cy=\"189\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"164\" cy=\"189\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"202\" cy=\"189\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"240\" cy=\"189\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"164\" cy=\"249\" r=\"34\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"494\" cy=\"178\" r=\"128\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><text x=\"494\" y=\"318\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"16\" font-weight=\"bold\" fill=\"#143b56\">Traseiro</text><circle cx=\"418\" cy=\"117\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"456\" cy=\"117\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"494\" cy=\"117\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"532\" cy=\"117\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"570\" cy=\"117\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"418\" cy=\"153\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"456\" cy=\"153\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"494\" cy=\"153\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"532\" cy=\"153\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"570\" cy=\"153\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"418\" cy=\"189\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"456\" cy=\"189\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"494\" cy=\"189\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"532\" cy=\"189\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"570\" cy=\"189\" r=\"12\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"494\" cy=\"249\" r=\"34\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/>",
+      "points": [
+        {
+          "id": "F1",
+          "where": "Espelho dianteiro · fileira 1 · ligamento 1–2",
+          "x": 107,
+          "y": 117,
+          "reading": 18.68
+        },
+        {
+          "id": "F2",
+          "where": "Espelho dianteiro · fileira 1 · ligamento 4–5",
+          "x": 221,
+          "y": 117,
+          "reading": 19.03
+        },
+        {
+          "id": "F3",
+          "where": "Espelho dianteiro · fileira 3 · ligamento 1–2",
+          "x": 107,
+          "y": 189,
+          "reading": 18.73
+        },
+        {
+          "id": "F4",
+          "where": "Espelho dianteiro · fileira 3 · ligamento 4–5",
+          "x": 221,
+          "y": 189,
+          "reading": 19.08
+        },
+        {
+          "id": "T1",
+          "where": "Espelho traseiro · fileira 1 · ligamento 1–2",
+          "x": 437,
+          "y": 117,
+          "reading": 18.78
+        },
+        {
+          "id": "T2",
+          "where": "Espelho traseiro · fileira 1 · ligamento 4–5",
+          "x": 551,
+          "y": 117,
+          "reading": 19.13
+        },
+        {
+          "id": "T3",
+          "where": "Espelho traseiro · fileira 3 · ligamento 1–2",
+          "x": 437,
+          "y": 189,
+          "reading": 18.5
+        },
+        {
+          "id": "T4",
+          "where": "Espelho traseiro · fileira 3 · ligamento 4–5",
+          "x": 551,
+          "y": 189,
+          "reading": 19.18
+        }
+      ],
+      "mission": "Indicação no espelho traseiro",
+      "target": "T3",
+      "now": 18.5,
+      "limit": 17.4,
+      "previous": 18.9,
+      "low": 18.2,
+      "story": "Há um traço linear no ligamento entre os tubos 1 e 2 da fileira 3.",
+      "correct": "Confirmar material e selecionar exame superficial qualificado.",
+      "wrong": "Descartar a indicação se a espessura média for alta.",
+      "action": "Caracterizar a indicação por exame compatível e avaliar ligamentos, fixação e extensão nas fileiras adjacentes.",
+      "proof": "Laudo do exame superficial e avaliação do espelho."
+    },
+    {
+      "title": "Fornalha e tubo de fumaça",
+      "origin": "Use a frente do queimador como origem e o mesmo relógio do casco. Para o tubo, identifique fileira e coluna no espelho dianteiro, passe e distância axial.",
+      "why": "Além da espessura, meça diâmetros em eixos opostos, registre deformação e confronte com zonas de chama. Acompanhe o tubo até a reversão por método compatível com material e acesso.",
+      "more": "Separe tubos, fornalha e casco. Pressão externa pode governar por instabilidade. O perfil de uma fornalha corrugada requer coordenadas próprias. Não extrapole uma amostra ao feixe.",
+      "art": "<text x=\"330\" y=\"22\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Fornalha  •  cortes normais ao eixo em duas posições</text><text x=\"163\" y=\"55\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">x = 300 mm</text><text x=\"496\" y=\"55\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">x = 2.600 mm</text><circle cx=\"163\" cy=\"143\" r=\"75\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><path d=\"M88 143h150M163 68v150\" stroke=\"#8bb4c4\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"496\" cy=\"143\" r=\"75\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><path d=\"M421 143h150M496 68v150\" stroke=\"#8bb4c4\" stroke-width=\"2\" fill=\"none\"/><path d=\"M69 249H592V284H69Z\" stroke=\"#154867\" stroke-width=\"2\" fill=\"#ffd2a2\"/><text x=\"330\" y=\"310\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Tubo de fumaça  •  fileira 2, coluna 3</text>",
+      "points": [
+        {
+          "id": "G12",
+          "where": "Fornalha · x 300 mm · 12 h",
+          "x": 163,
+          "y": 81,
+          "reading": 10.78
+        },
+        {
+          "id": "G03",
+          "where": "Fornalha · x 300 mm · 03 h",
+          "x": 225,
+          "y": 143,
+          "reading": 11.13
+        },
+        {
+          "id": "G06",
+          "where": "Fornalha · x 300 mm · 06 h",
+          "x": 163,
+          "y": 205,
+          "reading": 10.83
+        },
+        {
+          "id": "G09",
+          "where": "Fornalha · x 300 mm · 09 h",
+          "x": 101,
+          "y": 143,
+          "reading": 11.18
+        },
+        {
+          "id": "H12",
+          "where": "Fornalha · x 2600 mm · 12 h",
+          "x": 496,
+          "y": 81,
+          "reading": 10.88
+        },
+        {
+          "id": "H03",
+          "where": "Fornalha · x 2600 mm · 03 h",
+          "x": 558,
+          "y": 143,
+          "reading": 11.23
+        },
+        {
+          "id": "H06",
+          "where": "Fornalha · x 2600 mm · 06 h",
+          "x": 496,
+          "y": 205,
+          "reading": 10.6
+        },
+        {
+          "id": "H09",
+          "where": "Fornalha · x 2600 mm · 09 h",
+          "x": 434,
+          "y": 143,
+          "reading": 11.28
+        },
+        {
+          "id": "U1",
+          "where": "Tubo F2 C3 · x 100 mm · 06 h",
+          "x": 109,
+          "y": 267,
+          "reading": 10.98
+        },
+        {
+          "id": "U2",
+          "where": "Tubo F2 C3 · x 1500 mm · 06 h",
+          "x": 330,
+          "y": 267,
+          "reading": 11.33
+        },
+        {
+          "id": "U3",
+          "where": "Tubo F2 C3 · x 2900 mm · 06 h",
+          "x": 551,
+          "y": 267,
+          "reading": 11.03
+        }
+      ],
+      "mission": "Deformação da fornalha",
+      "target": "H06",
+      "now": 10.6,
+      "limit": 10.0,
+      "previous": 10.8,
+      "low": 10.0,
+      "story": "Os diâmetros na seção traseira são 802 e 790 mm. Diâmetro de referência de 800 mm.",
+      "correct": "Medir eixos opostos, perfis e extensão livre da fornalha.",
+      "wrong": "Aplicar apenas a relação do casco sob pressão interna.",
+      "action": "Registrar ovalização de 100 × (802 − 790) / 800 = 1,50%. Verificar estabilidade sob pressão externa e histórico térmico.",
+      "proof": "Levantamento dimensional e análise de estabilidade."
+    }
+  ],
+  "tubulacoes": [
+    {
+      "title": "Trechos retos e referência",
+      "origin": "s é a distância desenvolvida em mm no eixo da linha desde a face do flange. Olhe a jusante. 12 h é o topo no trecho horizontal e o norte da planta na descida vertical. Marque uma referência física.",
+      "why": "Compare os quatro quadrantes em cada seção. Separe a vizinhança do tê, a injeção e o trecho após a curva. Compare com o histórico na mesma posição e com a classe de linha.",
+      "more": "Complete o perímetro e expanda longitudinalmente onde o perfil variar. Inclua interfaces, suportes, isolamento e pontos baixos. Trate acessórios e ramais como séries distintas.",
+      "art": "<text x=\"330\" y=\"23\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Origem no flange   •   fluxo →   •   ramal intermitente e curva de descida</text><path d=\"M35 50H510Q607 50 607 118V146H550V124Q550 96 510 96H313V145H265V96H35Z\" stroke=\"#154867\" stroke-width=\"2\" fill=\"#d8e9f2\"/><path d=\"M36 41V108M259 145H321M540 146H618M411 50V31h15v19\" stroke=\"#154867\" stroke-width=\"2\" fill=\"none\"/><text x=\"103\" y=\"77\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"17\" font-weight=\"bold\" fill=\"#143b56\">A</text><circle cx=\"88\" cy=\"248\" r=\"63\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><path d=\"M25 248h126M88 185v126\" stroke=\"#8bb4c4\" stroke-width=\"2\" fill=\"none\"/><text x=\"88\" y=\"173\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">A   ·   s 300</text><text x=\"88\" y=\"252\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">A</text><text x=\"217\" y=\"77\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"17\" font-weight=\"bold\" fill=\"#143b56\">B</text><circle cx=\"249\" cy=\"248\" r=\"63\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><path d=\"M186 248h126M249 185v126\" stroke=\"#8bb4c4\" stroke-width=\"2\" fill=\"none\"/><text x=\"249\" y=\"173\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">B   ·   s 900</text><text x=\"249\" y=\"252\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">B</text><text x=\"461\" y=\"77\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"17\" font-weight=\"bold\" fill=\"#143b56\">C</text><circle cx=\"410\" cy=\"248\" r=\"63\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><path d=\"M347 248h126M410 185v126\" stroke=\"#8bb4c4\" stroke-width=\"2\" fill=\"none\"/><text x=\"410\" y=\"173\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">C   ·   s 1800</text><text x=\"410\" y=\"252\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">C</text><text x=\"579\" y=\"129\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"17\" font-weight=\"bold\" fill=\"#143b56\">D</text><circle cx=\"571\" cy=\"248\" r=\"63\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><path d=\"M508 248h126M571 185v126\" stroke=\"#8bb4c4\" stroke-width=\"2\" fill=\"none\"/><text x=\"571\" y=\"173\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">D   ·   s 2900</text><text x=\"571\" y=\"252\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">D</text>",
+      "points": [
+        {
+          "id": "A12",
+          "where": "Reto · s 300 mm · 12 h",
+          "x": 88,
+          "y": 198,
+          "reading": 5.9
+        },
+        {
+          "id": "A03",
+          "where": "Reto · s 300 mm · 03 h",
+          "x": 138,
+          "y": 248,
+          "reading": 5.33
+        },
+        {
+          "id": "A06",
+          "where": "Reto · s 300 mm · 06 h",
+          "x": 88,
+          "y": 298,
+          "reading": 5.03
+        },
+        {
+          "id": "A09",
+          "where": "Reto · s 300 mm · 09 h",
+          "x": 38,
+          "y": 248,
+          "reading": 5.38
+        },
+        {
+          "id": "B12",
+          "where": "Reto · s 900 mm · 12 h",
+          "x": 249,
+          "y": 198,
+          "reading": 5.08
+        },
+        {
+          "id": "B03",
+          "where": "Reto · s 900 mm · 03 h",
+          "x": 299,
+          "y": 248,
+          "reading": 5.43
+        },
+        {
+          "id": "B06",
+          "where": "Reto · s 900 mm · 06 h",
+          "x": 249,
+          "y": 298,
+          "reading": 4.8
+        },
+        {
+          "id": "B09",
+          "where": "Reto · s 900 mm · 09 h",
+          "x": 199,
+          "y": 248,
+          "reading": 5.48
+        },
+        {
+          "id": "C12",
+          "where": "Reto · s 1800 mm · 12 h",
+          "x": 410,
+          "y": 198,
+          "reading": 5.18
+        },
+        {
+          "id": "C03",
+          "where": "Reto · s 1800 mm · 03 h",
+          "x": 460,
+          "y": 248,
+          "reading": 5.6
+        },
+        {
+          "id": "C06",
+          "where": "Reto · s 1800 mm · 06 h",
+          "x": 410,
+          "y": 298,
+          "reading": 5.23
+        },
+        {
+          "id": "C09",
+          "where": "Reto · s 1800 mm · 09 h",
+          "x": 360,
+          "y": 248,
+          "reading": 5.58
+        },
+        {
+          "id": "D12",
+          "where": "Reto · s 2900 mm · 12 h",
+          "x": 571,
+          "y": 198,
+          "reading": 5.28
+        },
+        {
+          "id": "D03",
+          "where": "Reto · s 2900 mm · 03 h",
+          "x": 621,
+          "y": 248,
+          "reading": 4.98
+        },
+        {
+          "id": "D06",
+          "where": "Reto · s 2900 mm · 06 h",
+          "x": 571,
+          "y": 298,
+          "reading": 5.5
+        },
+        {
+          "id": "D09",
+          "where": "Reto · s 2900 mm · 09 h",
+          "x": 521,
+          "y": 248,
+          "reading": 5.03
+        }
+      ],
+      "mission": "Perda antes do tê",
+      "target": "B06",
+      "now": 4.8,
+      "limit": 4.4,
+      "previous": 5.3,
+      "low": 4.3,
+      "story": "O revestimento está rompido a montante da derivação.",
+      "correct": "Comparar quadrantes e completar o perfil axial e transversal.",
+      "wrong": "Usar a média de todo o circuito.",
+      "action": "Separar dano externo de perda interna e avaliar o trecho de tubo e a conexão com seus próprios critérios.",
+      "proof": "Isométrico atualizado e mapa da extensão."
+    },
+    {
+      "title": "Curva por seção e face",
+      "origin": "Cada vista é normal ao fluxo local. Gire a folha para manter o extradorso acima e leia olhando a jusante. K é a primeira tangência, L fica a 45° e M na saída da curva.",
+      "why": "Compare intradorso e extradorso com os flancos e os trechos retos vizinhos. A conformação já pode produzir parede assimétrica. Consulte a geometria inicial.",
+      "more": "Se a perda se concentrar em um flanco, amplie por ângulo e extensão até sair da faixa afetada. Verifique erosão, mudanças de regime e cargas. Não use um tubo reto como critério único.",
+      "art": "<text x=\"330\" y=\"22\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Curva de 90°   •   trechos de entrada, meio e saída</text><circle cx=\"115\" cy=\"181\" r=\"88\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><path d=\"M27 181h176M115 93v176\" stroke=\"#8bb4c4\" stroke-width=\"2\" fill=\"none\"/><text x=\"115\" y=\"69\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"18\" font-weight=\"bold\" fill=\"#143b56\">0°</text><text x=\"115\" y=\"187\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"19\" font-weight=\"bold\" fill=\"#143b56\">K</text><circle cx=\"330\" cy=\"181\" r=\"88\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><path d=\"M242 181h176M330 93v176\" stroke=\"#8bb4c4\" stroke-width=\"2\" fill=\"none\"/><text x=\"330\" y=\"69\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"18\" font-weight=\"bold\" fill=\"#143b56\">45°</text><text x=\"330\" y=\"187\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"19\" font-weight=\"bold\" fill=\"#143b56\">L</text><circle cx=\"545\" cy=\"181\" r=\"88\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><path d=\"M457 181h176M545 93v176\" stroke=\"#8bb4c4\" stroke-width=\"2\" fill=\"none\"/><text x=\"545\" y=\"69\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"18\" font-weight=\"bold\" fill=\"#143b56\">90°</text><text x=\"545\" y=\"187\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"19\" font-weight=\"bold\" fill=\"#143b56\">M</text><text x=\"330\" y=\"301\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">E  extradorso    /    I  intradorso    /    D e G  flancos direito e esquerdo</text>",
+      "points": [
+        {
+          "id": "KE",
+          "where": "Curva a 0° · extradorso",
+          "x": 115,
+          "y": 106,
+          "reading": 4.68
+        },
+        {
+          "id": "KD",
+          "where": "Curva a 0° · flanco direito",
+          "x": 190,
+          "y": 181,
+          "reading": 5.03
+        },
+        {
+          "id": "KI",
+          "where": "Curva a 0° · intradorso",
+          "x": 115,
+          "y": 256,
+          "reading": 4.73
+        },
+        {
+          "id": "KG",
+          "where": "Curva a 0° · flanco esquerdo",
+          "x": 40,
+          "y": 181,
+          "reading": 5.08
+        },
+        {
+          "id": "LE",
+          "where": "Curva a 45° · extradorso",
+          "x": 330,
+          "y": 106,
+          "reading": 4.5
+        },
+        {
+          "id": "LD",
+          "where": "Curva a 45° · flanco direito",
+          "x": 405,
+          "y": 181,
+          "reading": 5.13
+        },
+        {
+          "id": "LI",
+          "where": "Curva a 45° · intradorso",
+          "x": 330,
+          "y": 256,
+          "reading": 4.83
+        },
+        {
+          "id": "LG",
+          "where": "Curva a 45° · flanco esquerdo",
+          "x": 255,
+          "y": 181,
+          "reading": 5.18
+        },
+        {
+          "id": "ME",
+          "where": "Curva a 90° · extradorso",
+          "x": 545,
+          "y": 106,
+          "reading": 4.88
+        },
+        {
+          "id": "MD",
+          "where": "Curva a 90° · flanco direito",
+          "x": 620,
+          "y": 181,
+          "reading": 5.23
+        },
+        {
+          "id": "MI",
+          "where": "Curva a 90° · intradorso",
+          "x": 545,
+          "y": 256,
+          "reading": 4.93
+        },
+        {
+          "id": "MG",
+          "where": "Curva a 90° · flanco esquerdo",
+          "x": 470,
+          "y": 181,
+          "reading": 5.28
+        }
+      ],
+      "mission": "Desgaste na curva",
+      "target": "LE",
+      "now": 4.5,
+      "limit": 4.0,
+      "previous": 5.1,
+      "low": 3.8,
+      "story": "O extradorso na seção intermediária tem uma faixa de desgaste.",
+      "correct": "Comparar as faces das três seções e a condição de fabricação.",
+      "wrong": "Usar a bitola nominal como medida inicial de cada face.",
+      "action": "Ampliar a faixa por ângulo, verificar regime de fluxo e recuperar o perfil original do acessório.",
+      "proof": "Perfis comparáveis da curva e do trecho a jusante."
+    },
+    {
+      "title": "Derivação e contato",
+      "origin": "Registre a distância à borda da solda, o sentido de circulação, a altitude da interface e a posição de fechamento. Os pontos R são indicados em projeção.",
+      "why": "A água pode se separar no ramal enquanto o fluxo renova o líquido na linha principal. Meça os lados opostos, complete o perímetro e compare a extremidade com a raiz.",
+      "more": "Localize perda escondida sob o contato. Defina exame complementar se a face estiver oculta. Inspecione a ligação do tê e seu reforço separadamente.",
+      "art": "<text x=\"330\" y=\"23\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Tê e ramal estagnado  •  posição montada</text><path d=\"M35 73H625V150H364V279H276V150H35Z\" stroke=\"#154867\" stroke-width=\"2\" fill=\"#d8e9f2\"/><path d=\"M268 279H372M410 150v25h76v-25\" stroke=\"#154867\" stroke-width=\"2\" fill=\"none\"/><text x=\"460\" y=\"201\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Apoio</text>",
+      "points": [
+        {
+          "id": "J1",
+          "where": "Tubo principal · 100 mm antes do tê · 06 h",
+          "x": 204,
+          "y": 129,
+          "reading": 4.38
+        },
+        {
+          "id": "J2",
+          "where": "Tubo principal · 100 mm após o tê · 06 h",
+          "x": 389,
+          "y": 129,
+          "reading": 4.73
+        },
+        {
+          "id": "R1",
+          "where": "Ramal · 60 mm abaixo do tê · norte",
+          "x": 303,
+          "y": 191,
+          "reading": 4.43
+        },
+        {
+          "id": "R2",
+          "where": "Ramal · 60 mm abaixo do tê · sul",
+          "x": 337,
+          "y": 191,
+          "reading": 4.78
+        },
+        {
+          "id": "R3",
+          "where": "Ramal · 40 mm antes da terminação · norte",
+          "x": 303,
+          "y": 250,
+          "reading": 4.2
+        },
+        {
+          "id": "R4",
+          "where": "Ramal · 40 mm antes da terminação · sul",
+          "x": 337,
+          "y": 250,
+          "reading": 4.83
+        },
+        {
+          "id": "S1",
+          "where": "Saída do apoio · 40 mm após a borda · 06 h",
+          "x": 528,
+          "y": 129,
+          "reading": 4.53
+        }
+      ],
+      "mission": "Ramal com água retida",
+      "target": "R3",
+      "now": 4.2,
+      "limit": 3.8,
+      "previous": 4.6,
+      "low": 4.0,
+      "story": "O ramal quase nunca é usado. Há depósito na extremidade e uma face sem acesso.",
+      "correct": "Tratar o ramal como região de dano própria.",
+      "wrong": "Transferir a taxa da linha principal ao ramal.",
+      "action": "Verificar interface de líquido, cobrir o perímetro e discutir com processo a necessidade do ramal.",
+      "proof": "Laudo da extremidade e histórico de circulação."
+    }
+  ],
+  "tanques": [
+    {
+      "title": "Virolas abertas em faixa",
+      "origin": "Projeção do costado. Azimute horário visto do alto, a partir do norte. z é a altura a partir da base. No exercício, as juntas horizontais estão a 600 e 1.500 mm. Os quatro níveis são 250, 750, 1.250 e 1.900 mm.",
+      "why": "Compare o mesmo nível em diferentes azimutes e o mesmo setor em alturas distintas. Inclua interface de produto, bocais, soldas e transição com o fundo.",
+      "more": "Confirme as alturas reais das virolas. Avalie cada anel com sua coluna de líquido. Selecione mais setores conforme diâmetro, histórico de corrosão, acessos e mecanismo.",
+      "art": "<text x=\"330\" y=\"22\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Costado desenvolvido   •   norte → leste → sul → oeste → norte</text><path d=\"M63 68H616V278H63Z M63 144H616M63 219H616\" stroke=\"#154867\" stroke-width=\"2\" fill=\"#def0f5\"/><text x=\"91\" y=\"54\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">A  ·  0°</text><text x=\"228\" y=\"54\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">B  ·  90°</text><text x=\"365\" y=\"54\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">C  ·  180°</text><text x=\"502\" y=\"54\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">D  ·  270°</text><text x=\"36\" y=\"254\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">V1</text><text x=\"36\" y=\"188\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">V2</text><text x=\"36\" y=\"106\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">V3</text>",
+      "points": [
+        {
+          "id": "A1",
+          "where": "Azimute 0° · z 250 mm · virola 1",
+          "x": 91,
+          "y": 255,
+          "reading": 6.8
+        },
+        {
+          "id": "A2",
+          "where": "Azimute 0° · z 750 mm · virola 2",
+          "x": 91,
+          "y": 200,
+          "reading": 6.63
+        },
+        {
+          "id": "A3",
+          "where": "Azimute 0° · z 1250 mm · virola 2",
+          "x": 91,
+          "y": 163,
+          "reading": 6.33
+        },
+        {
+          "id": "A4",
+          "where": "Azimute 0° · z 1900 mm · virola 3",
+          "x": 91,
+          "y": 105,
+          "reading": 6.68
+        },
+        {
+          "id": "B1",
+          "where": "Azimute 90° · z 250 mm · virola 1",
+          "x": 228,
+          "y": 255,
+          "reading": 6.1
+        },
+        {
+          "id": "B2",
+          "where": "Azimute 90° · z 750 mm · virola 2",
+          "x": 228,
+          "y": 200,
+          "reading": 6.73
+        },
+        {
+          "id": "B3",
+          "where": "Azimute 90° · z 1250 mm · virola 2",
+          "x": 228,
+          "y": 163,
+          "reading": 6.43
+        },
+        {
+          "id": "B4",
+          "where": "Azimute 90° · z 1900 mm · virola 3",
+          "x": 228,
+          "y": 105,
+          "reading": 6.78
+        },
+        {
+          "id": "C1",
+          "where": "Azimute 180° · z 250 mm · virola 1",
+          "x": 365,
+          "y": 255,
+          "reading": 6.7
+        },
+        {
+          "id": "C2",
+          "where": "Azimute 180° · z 750 mm · virola 2",
+          "x": 365,
+          "y": 200,
+          "reading": 6.83
+        },
+        {
+          "id": "C3",
+          "where": "Azimute 180° · z 1250 mm · virola 2",
+          "x": 365,
+          "y": 163,
+          "reading": 6.53
+        },
+        {
+          "id": "C4",
+          "where": "Azimute 180° · z 1900 mm · virola 3",
+          "x": 365,
+          "y": 105,
+          "reading": 6.88
+        },
+        {
+          "id": "D1",
+          "where": "Azimute 270° · z 250 mm · virola 1",
+          "x": 502,
+          "y": 255,
+          "reading": 6.6
+        },
+        {
+          "id": "D2",
+          "where": "Azimute 270° · z 750 mm · virola 2",
+          "x": 502,
+          "y": 200,
+          "reading": 6.28
+        },
+        {
+          "id": "D3",
+          "where": "Azimute 270° · z 1250 mm · virola 2",
+          "x": 502,
+          "y": 163,
+          "reading": 6.63
+        },
+        {
+          "id": "D4",
+          "where": "Azimute 270° · z 1900 mm · virola 3",
+          "x": 502,
+          "y": 105,
+          "reading": 6.33
+        }
+      ],
+      "mission": "Umidade na virola inferior",
+      "target": "B1",
+      "now": 6.1,
+      "limit": 5.7,
+      "previous": 6.3,
+      "low": 5.6,
+      "story": "A face leste está úmida perto da ligação com o fundo.",
+      "correct": "Cruzar azimutes e alturas e examinar a borda do fundo.",
+      "wrong": "Deduzir a espessura do fundo pela leitura da virola.",
+      "action": "Ampliar em altura e azimute, verificar drenagem e correlacionar com a topografia.",
+      "proof": "Perfil da virola e levantamento da fundação."
+    },
+    {
+      "title": "Fundo em planta",
+      "origin": "Use o centro e o norte da planta. O segundo caractere indica o raio em projeção horizontal, 1 para 1.000 mm e 2 para 1.900 mm. O setor 1 começa a 22,5° e cada ponto seguinte avança 45° no sentido horário.",
+      "why": "Relacione cada indicação à chapa, coordenadas e extensão varrida. Identifique região periférica, soldas, reparos e faixas cegas. Confirme as indicações da varredura com técnica localizada.",
+      "more": "Os pontos são referências de localização. Registre também áreas efetivamente cobertas, face provável do dano e regiões sem cobertura. A grade não substitui varredura ou avaliação de estabilidade.",
+      "art": "<circle cx=\"322\" cy=\"162\" r=\"141\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"322\" cy=\"162\" r=\"119\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><path d=\"M206 124H438M206 200H438M322 43V281\" stroke=\"#154867\" stroke-width=\"2\" fill=\"none\"/><text x=\"322\" y=\"15\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Norte</text><text x=\"493\" y=\"165\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Leste</text><text x=\"145\" y=\"165\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Oeste</text><text x=\"322\" y=\"321\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Sul</text>",
+      "points": [
+        {
+          "id": "F11",
+          "where": "Fundo · r 1000 mm · 22,5°",
+          "x": 349,
+          "y": 97,
+          "reading": 5.38
+        },
+        {
+          "id": "F12",
+          "where": "Fundo · r 1000 mm · 67,5°",
+          "x": 387,
+          "y": 135,
+          "reading": 5.73
+        },
+        {
+          "id": "F13",
+          "where": "Fundo · r 1000 mm · 112,5°",
+          "x": 387,
+          "y": 189,
+          "reading": 5.43
+        },
+        {
+          "id": "F14",
+          "where": "Fundo · r 1000 mm · 157,5°",
+          "x": 349,
+          "y": 227,
+          "reading": 5.78
+        },
+        {
+          "id": "F15",
+          "where": "Fundo · r 1000 mm · 202,5°",
+          "x": 295,
+          "y": 227,
+          "reading": 5.48
+        },
+        {
+          "id": "F16",
+          "where": "Fundo · r 1000 mm · 247,5°",
+          "x": 257,
+          "y": 189,
+          "reading": 5.83
+        },
+        {
+          "id": "F17",
+          "where": "Fundo · r 1000 mm · 292,5°",
+          "x": 257,
+          "y": 135,
+          "reading": 5.53
+        },
+        {
+          "id": "F18",
+          "where": "Fundo · r 1000 mm · 337,5°",
+          "x": 295,
+          "y": 97,
+          "reading": 5.88
+        },
+        {
+          "id": "F21",
+          "where": "Fundo · r 1900 mm · 22,5°",
+          "x": 369,
+          "y": 47,
+          "reading": 5.58
+        },
+        {
+          "id": "F22",
+          "where": "Fundo · r 1900 mm · 67,5°",
+          "x": 437,
+          "y": 115,
+          "reading": 5.93
+        },
+        {
+          "id": "F23",
+          "where": "Fundo · r 1900 mm · 112,5°",
+          "x": 437,
+          "y": 209,
+          "reading": 5.2
+        },
+        {
+          "id": "F24",
+          "where": "Fundo · r 1900 mm · 157,5°",
+          "x": 369,
+          "y": 277,
+          "reading": 5.98
+        },
+        {
+          "id": "F25",
+          "where": "Fundo · r 1900 mm · 202,5°",
+          "x": 275,
+          "y": 277,
+          "reading": 5.68
+        },
+        {
+          "id": "F26",
+          "where": "Fundo · r 1900 mm · 247,5°",
+          "x": 207,
+          "y": 209,
+          "reading": 5.38
+        },
+        {
+          "id": "F27",
+          "where": "Fundo · r 1900 mm · 292,5°",
+          "x": 207,
+          "y": 115,
+          "reading": 5.73
+        },
+        {
+          "id": "F28",
+          "where": "Fundo · r 1900 mm · 337,5°",
+          "x": 275,
+          "y": 47,
+          "reading": 5.43
+        }
+      ],
+      "mission": "Indicação na periferia do fundo",
+      "target": "F23",
+      "now": 5.2,
+      "limit": 4.5,
+      "previous": 5.6,
+      "low": 4.2,
+      "story": "A varredura indica perda na região periférica, setor 3. Há uma faixa cega junto à solda.",
+      "correct": "Confirmar o sinal na chapa e delimitar a faixa não varrida.",
+      "wrong": "Declarar o fundo examinado a partir da porcentagem global.",
+      "action": "Confirmar a face e a extensão do dano, examinar a região crítica e registrar a cobertura efetiva por chapa.",
+      "proof": "Mapa de varredura e confirmações por ultrassom."
+    },
+    {
+      "title": "Teto em planta",
+      "origin": "Use o centro e o norte da planta. O segundo caractere indica o raio em projeção horizontal, 1 para 1.000 mm e 2 para 1.900 mm. O setor 1 começa a 22,5° e cada ponto seguinte avança 45° no sentido horário.",
+      "why": "Identifique as chapas, soldas, bocais, apoios, respiros e empoçamentos. O teto precisa de análise de acesso e capacidade de suportar pessoas antes de qualquer aproximação.",
+      "more": "Os pontos são referências de localização. Registre também áreas efetivamente cobertas, face provável do dano e regiões sem cobertura. A grade não substitui varredura ou avaliação de estabilidade.",
+      "art": "<circle cx=\"322\" cy=\"162\" r=\"141\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><circle cx=\"322\" cy=\"162\" r=\"119\" fill=\"#e2f0f5\" stroke=\"#156080\" stroke-width=\"2\"/><path d=\"M206 124H438M206 200H438M322 43V281\" stroke=\"#154867\" stroke-width=\"2\" fill=\"none\"/><text x=\"322\" y=\"15\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Norte</text><text x=\"493\" y=\"165\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Leste</text><text x=\"145\" y=\"165\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Oeste</text><text x=\"322\" y=\"321\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" font-weight=\"bold\" fill=\"#143b56\">Sul</text>",
+      "points": [
+        {
+          "id": "T11",
+          "where": "Teto · r 1000 mm · 22,5°",
+          "x": 349,
+          "y": 97,
+          "reading": 4.78
+        },
+        {
+          "id": "T12",
+          "where": "Teto · r 1000 mm · 67,5°",
+          "x": 387,
+          "y": 135,
+          "reading": 5.13
+        },
+        {
+          "id": "T13",
+          "where": "Teto · r 1000 mm · 112,5°",
+          "x": 387,
+          "y": 189,
+          "reading": 4.83
+        },
+        {
+          "id": "T14",
+          "where": "Teto · r 1000 mm · 157,5°",
+          "x": 349,
+          "y": 227,
+          "reading": 5.18
+        },
+        {
+          "id": "T15",
+          "where": "Teto · r 1000 mm · 202,5°",
+          "x": 295,
+          "y": 227,
+          "reading": 4.88
+        },
+        {
+          "id": "T16",
+          "where": "Teto · r 1000 mm · 247,5°",
+          "x": 257,
+          "y": 189,
+          "reading": 4.6
+        },
+        {
+          "id": "T17",
+          "where": "Teto · r 1000 mm · 292,5°",
+          "x": 257,
+          "y": 135,
+          "reading": 4.93
+        },
+        {
+          "id": "T18",
+          "where": "Teto · r 1000 mm · 337,5°",
+          "x": 295,
+          "y": 97,
+          "reading": 5.28
+        },
+        {
+          "id": "T21",
+          "where": "Teto · r 1900 mm · 22,5°",
+          "x": 369,
+          "y": 47,
+          "reading": 4.98
+        },
+        {
+          "id": "T22",
+          "where": "Teto · r 1900 mm · 67,5°",
+          "x": 437,
+          "y": 115,
+          "reading": 5.33
+        },
+        {
+          "id": "T23",
+          "where": "Teto · r 1900 mm · 112,5°",
+          "x": 437,
+          "y": 209,
+          "reading": 5.03
+        },
+        {
+          "id": "T24",
+          "where": "Teto · r 1900 mm · 157,5°",
+          "x": 369,
+          "y": 277,
+          "reading": 5.38
+        },
+        {
+          "id": "T25",
+          "where": "Teto · r 1900 mm · 202,5°",
+          "x": 275,
+          "y": 277,
+          "reading": 5.08
+        },
+        {
+          "id": "T26",
+          "where": "Teto · r 1900 mm · 247,5°",
+          "x": 207,
+          "y": 209,
+          "reading": 4.78
+        },
+        {
+          "id": "T27",
+          "where": "Teto · r 1900 mm · 292,5°",
+          "x": 207,
+          "y": 115,
+          "reading": 5.13
+        },
+        {
+          "id": "T28",
+          "where": "Teto · r 1900 mm · 337,5°",
+          "x": 275,
+          "y": 47,
+          "reading": 4.83
+        }
+      ],
+      "mission": "Empoçamento no teto fixo",
+      "target": "T16",
+      "now": 4.6,
+      "limit": 4.0,
+      "previous": 4.9,
+      "low": 4.4,
+      "story": "A imagem remota mostra água parada e deformação perto de uma estrutura de apoio.",
+      "correct": "Planejar exame remoto e avaliar a sustentação antes de acessar.",
+      "wrong": "Caminhar até o local para testar a rigidez da chapa.",
+      "action": "Verificar sustentação, corrosão inferior, ventilação e causa da retenção de água sem expor pessoas a queda.",
+      "proof": "Inspeção dos apoios, drenagem e verificação dos respiros."
+    }
+  ]
+}

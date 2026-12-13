@@ -1,3 +1,5 @@
+import { unpack } from './attachments'
+import { documents, stages, valve } from './valve'
 import { local, component } from './engineering'
 export interface DocsStep {
   id: number
@@ -115,6 +117,13 @@ export const profile = [
   'Responsável técnico',
   'Título e registro profissional / UF',
 ]
+export const integrityFields = [
+  'Anos de uso comprovados',
+  'Mecanismos de dano avaliados',
+  'Ensaios e justificativa técnica',
+  'Estudo de integridade · 13.4.4.6',
+  'Vida remanescente, limitações e novos prazos',
+]
 export const groups = [
   [
     'Equipamento',
@@ -230,9 +239,12 @@ export function decode(raw: string, company: boolean): Report {
       if (value === undefined) continue
       if (
         typeof value !== 'string' ||
-        (k === 'imagem' && value && !/^data:image\/(jpeg|png);base64,[a-zA-Z0-9+/]+=*$/.test(value))
+        (['imagem', 'Foto da válvula'].includes(k) &&
+          value &&
+          !/^data:image\/(jpeg|png);base64,[a-zA-Z0-9+/]+=*$/.test(value))
       )
         throw Error()
+      if (k === 'pdf') unpack(value)
       result[k] = value
     }
     return result
@@ -243,18 +255,30 @@ export function decode(raw: string, company: boolean): Report {
       ? [...profile, 'imagem']
       : [
           ...groups.flat(),
+          ...integrityFields,
           ...Object.values(params).flat(),
           ...Object.values(models).flat(),
           'imagem',
           'Título',
+          'Foto da válvula',
+          'pdf',
+          'Vínculo',
+          'Diâmetro externo (m)',
+          ...documents.map((d) => 'Doc ' + d),
+          ...stages.flat(),
         ],
   )
   const rows: Report['rows'] = {}
   if (!company) {
-    if (fields.Equipamento && !Object.hasOwn(models, fields.Equipamento)) throw Error()
+    if (
+      fields.Equipamento &&
+      fields.Equipamento !== valve &&
+      !Object.hasOwn(models, fields.Equipamento)
+    )
+      throw Error()
     for (const k of Object.keys(columns) as Section[]) {
       rows[k] = (data.rows[k] ?? []).map((r: Values) =>
-        pick(r, k === 'Evidências' ? [...columns[k], 'imagem'] : columns[k]),
+        pick(r, [...columns[k], 'imagem', 'Posição da foto', 'pdf', 'Mapa de origem']),
       )
     }
   }

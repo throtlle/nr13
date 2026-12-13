@@ -1,13 +1,5 @@
 import type { scenarios } from '../training'
-export function EquipmentArt({
-  item,
-  labels = false,
-  marked = [],
-}: {
-  item: (typeof scenarios)[number]
-  labels?: boolean
-  marked?: string[]
-}) {
+export function EquipmentArt({ item }: { item: (typeof scenarios)[number] }) {
   return (
     <svg
       viewBox="0 0 500 220"
@@ -50,27 +42,6 @@ export function EquipmentArt({
           </>
         )}
       </g>
-      {labels &&
-        item.spots.map(([, , x, y], i) => (
-          <g key={i} transform={'translate(' + x + ' ' + y + ')'}>
-            <circle
-              r="17"
-              fill={marked.includes('ABCD'[i]) ? '#b33809' : '#075970'}
-              stroke="white"
-              strokeWidth="3"
-            />
-            <text
-              fill="white"
-              textAnchor="middle"
-              y="6"
-              fontFamily="Arial"
-              fontWeight="bold"
-              fontSize="17"
-            >
-              {'ABCD'[i]}
-            </text>
-          </g>
-        ))}
     </svg>
   )
 }
