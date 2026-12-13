@@ -16,7 +16,7 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw:
     if base.startswith('file:'):
         p.set_content(Path(base.removeprefix('file://')).read_text(),timeout=30000)
     else:p.goto(base+'/docs')
-    p.get_by_text('Ver prontuário calculado',exact=False).click()
+    p.get_by_text('Ver prontuário calculado · VP-034',exact=False).click()
     summary=p.get_by_test_id('pressure-summary')
     print(summary.inner_text())
     assert '1,504739' in summary.inner_text() and 'Tampo 2' in summary.inner_text()
