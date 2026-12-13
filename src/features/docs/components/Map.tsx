@@ -111,18 +111,16 @@ export function PlanPicker({
             disabled={!confirmed}
             className="mt-3 block font-semibold text-petrol underline disabled:text-slate-500"
             onClick={() => {
-              const batch = plates
-                .slice(0, 2)
-                .flatMap((a, i) =>
-                  a.points
-                    .filter((p) => !items.some((r) => r['ID do ponto'] === p.id))
-                    .map((p) => ({
-                      'ID do ponto': p.id,
-                      'Componente e coordenadas': p.where,
-                      'Mapa de origem': a.title,
-                      [component]: i ? head : shell,
-                    })),
-                )
+              const batch = plates.slice(0, 2).flatMap((a, i) =>
+                a.points
+                  .filter((p) => !items.some((r) => r['ID do ponto'] === p.id))
+                  .map((p) => ({
+                    'ID do ponto': p.id,
+                    'Componente e coordenadas': p.where,
+                    'Mapa de origem': a.title,
+                    [component]: i ? head : shell,
+                  })),
+              )
               add(batch)
               toast.success(
                 batch.length + ' novos pontos sem leituras. Confira coordenadas e modelos.',
