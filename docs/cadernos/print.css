@@ -285,6 +285,17 @@ figure svg {
   margin-top: 18px;
   letter-spacing: 0.8px;
 }
-#p16 svg { max-height: 260px }
-#p66 .grid td,#p69 .grid td,#p72 .grid td {height:auto;padding: .25em .6em}
-#p66 .grid th,#p69 .grid th,#p72 .grid th {width:auto}
+#p16 svg {
+  max-height: 260px;
+}
+#p66 .grid td,
+#p69 .grid td,
+#p72 .grid td {
+  height: auto;
+  padding: 0.25em 0.6em;
+}
+#p66 .grid th,
+#p69 .grid th,
+#p72 .grid th {
+  width: auto;
+}
