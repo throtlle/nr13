@@ -10,11 +10,7 @@
     "tol": 0.2,
     "u": 0.04,
     "before": 10.34,
-    "after": [
-      10.02,
-      10.04,
-      10.03
-    ],
+    "after": [10.02, 10.04, 10.03],
     "seat": "Atende ao procedimento de bancada",
     "action": "Preservar o desvio inicial, registrar a intervenção da oficina e verificar a série final e a vedação.",
     "proof": "Registro da intervenção, lacre e vínculo com o equipamento protegido."
@@ -30,11 +26,7 @@
     "tol": 0.24,
     "u": 0.08,
     "before": 12.31,
-    "after": [
-      12.17,
-      12.18,
-      12.21
-    ],
+    "after": [12.17, 12.18, 12.21],
     "seat": "Atende ao procedimento de bancada",
     "action": "Rever capacidade metrológica e repetir por método adequado se o intervalo cruzar a faixa.",
     "proof": "Orçamento de incerteza e nova série rastreável."
@@ -50,11 +42,7 @@
     "tol": 0.12,
     "u": 0.02,
     "before": 6.02,
-    "after": [
-      6.01,
-      6,
-      6.02
-    ],
+    "after": [6.01, 6, 6.02],
     "seat": "Fuga acima do limite",
     "action": "Segregar a peça, investigar condição do obturador e da sede e exigir novo exame de vedação documentado.",
     "proof": "Laudo de vedação com método, unidade, duração e critério."
