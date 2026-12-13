@@ -379,7 +379,7 @@ export function point(f: Values, r: Values, index: number) {
     )
     if (margin <= 1e-9)
       alerts.push(
-        'Espessura igual ou abaixo da referência • comunicar ao PH e avaliar extensão e condição de operação',
+        'Espessura igual ou abaixo da referência • registrar a restrição, avaliar extensão e decidir a condição de operação',
       )
     const [prev, years, history] = local.slice(2).map((k) => n(r[k]))
     if (local.slice(2).some((k) => r[k]?.trim())) {

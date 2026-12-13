@@ -1,8 +1,14 @@
 import { jsPDF } from 'jspdf'
+import { embedFiles, type FileNote } from './attachments'
 import { blocks } from './output'
 export async function pdf(
   root: HTMLElement,
-  { simulation, ready = false }: { simulation?: string; ready?: boolean } = {},
+  {
+    simulation,
+    ready = false,
+    files = [],
+    certificate = false,
+  }: { files?: FileNote[]; certificate?: boolean; simulation?: string; ready?: boolean } = {},
 ) {
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true })
   let y = 0
@@ -13,9 +19,11 @@ export async function pdf(
     doc.text(
       simulation
         ? 'SIMULAÇÃO    /    TREINAMENTO    /    SEM VALIDADE TÉCNICA'
-        : ready
-          ? 'RELATÓRIO DE INSPEÇÃO    /    NR-13'
-          : 'MINUTA    /    RELATÓRIO DE INSPEÇÃO    /    REVISÃO TÉCNICA',
+        : certificate
+          ? (ready ? '' : 'MINUTA    /    ') + 'CERTIFICADO    /    VÁLVULA DE SEGURANÇA'
+          : ready
+            ? 'RELATÓRIO DE INSPEÇÃO    /    NR-13'
+            : 'MINUTA    /    RELATÓRIO DE INSPEÇÃO    /    REVISÃO TÉCNICA',
       17,
       20,
     )
@@ -92,11 +100,14 @@ export async function pdf(
     doc.text(doc.splitTextToSize(footer.replace(/\s+/g, ' '), 147)[0], 17, 287)
     doc.text(page + ' de ' + total, 193, 287, { align: 'right' })
   }
+  embedFiles(doc, files)
   doc.save(
     simulation
       ? 'simulacao-' + simulation + '.pdf'
-      : ready
-        ? 'relatorio-inspecao.pdf'
-        : 'minuta-inspecao.pdf',
+      : certificate
+        ? (ready ? '' : 'minuta-') + 'certificado-valvula.pdf'
+        : ready
+          ? 'relatorio-inspecao.pdf'
+          : 'minuta-inspecao.pdf',
   )
 }

@@ -1,9 +1,12 @@
 import { component, methods } from '../engineering'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { toast } from 'sonner'
+import { Options } from './Options'
+import { fixed, valve } from '../valve'
 import { models } from '../types'
 const choices: Record<string, string[]> = {
-  Equipamento: Object.keys(models),
+  ...fixed,
+  Equipamento: [...Object.keys(models), valve],
   [component]: ['Memorial externo'],
   'Classe do fluido': ['A', 'B', 'C', 'D'],
   'Tipo de inspeção': ['Inicial', 'Periódica', 'Extraordinária', 'Complementar'],
@@ -13,6 +16,14 @@ const choices: Record<string, string[]> = {
     'Hidrostático',
     'Ultrassom',
     'Visual',
+    'Réplica metalográfica',
+    'Boroscopia',
+    'Dureza',
+    'PMI',
+    'UT de defeitos',
+    'Líquido penetrante',
+    'Partículas magnéticas',
+    'Exame dimensional',
     'Outro END',
     'Teste funcional',
     'Calibração',
@@ -31,10 +42,13 @@ export function Fields({
   long?: boolean
   asset?: string
 }) {
+  const prefix = useId()
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      {keysList.map((k) => {
+      {keysList.map((k, index) => {
         const props = {
+          id: prefix + '-' + index,
+          'aria-label': k === 'Fim' ? 'Data da inspeção (fim)' : k,
           className:
             'mt-1 block w-full rounded-lg border border-slate-300 bg-white p-3 font-normal text-base',
           value: values[k] ?? '',
@@ -43,13 +57,16 @@ export function Fields({
         const dateField = ['Início', 'Fim', 'Data de emissão'].includes(k)
         const multiline = !dateField && (long || k.length > 32)
         return (
-          <label
+          <div
             key={k}
             className={
               'min-w-0 text-sm font-semibold text-navy ' + (multiline ? 'sm:col-span-2' : '')
             }
           >
-            {k === 'Fim' ? 'Data da inspeção (fim)' : k}
+            <label htmlFor={props.id} className="block mt-1">
+              {k === 'Fim' ? 'Data da inspeção (fim)' : k}
+            </label>
+            {!choices[k] && <Options name={k} values={values} change={change} />}
             {choices[k] ? (
               <select {...props}>
                 <option value="">Selecionar…</option>
@@ -58,11 +75,11 @@ export function Fields({
                 ))}
               </select>
             ) : multiline ? (
-              <textarea rows={3} {...props} />
+              <textarea rows={2} {...props} />
             ) : (
               <input {...props} autoComplete="off" type={dateField ? 'date' : 'text'} />
             )}
-          </label>
+          </div>
         )
       })}
     </div>

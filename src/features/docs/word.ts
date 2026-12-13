@@ -71,7 +71,7 @@ export async function word(root: HTMLElement) {
   })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(await Packer.toBlob(doc))
-  a.download = 'relatorio-inspecao.docx'
+  a.download = root.dataset.valve ? 'certificado-valvula.docx' : 'relatorio-inspecao.docx'
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 30000)
 }

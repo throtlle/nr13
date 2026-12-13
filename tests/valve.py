@@ -1,0 +1,117 @@
+"""Exercita o certificado, as evidências e o arquivo local com dados simulados."""
+import os, subprocess, json, zipfile
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from playwright.sync_api import sync_playwright
+
+base=os.getenv('DOCS_TEST_URL','http://127.0.0.1:4176')
+with sync_playwright() as pw, TemporaryDirectory() as tmp:
+    folder=Path(os.getenv('DOCS_TEST_OUTPUT',tmp))
+    b=pw.chromium.launch(executable_path='/usr/bin/chromium')
+    page=b.new_page(viewport={'width':390,'height':875})
+    page.set_default_timeout(6000)
+    page.on('dialog',lambda d:d.accept())
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') else r.abort())
+    page.set_content('<h1>ANEXO FICTÍCIO • SEM VALIDADE</h1><p>Exercício de rastreabilidade de documentos. Não é um certificado de padrão.</p>')
+    file=folder/'anexo-teste.pdf'
+    page.pdf(path=str(file))
+    if base.startswith('file:'):
+        page.set_content(Path(base.removeprefix('file://')).read_text(),timeout=30000)
+        page.get_by_text('Emitir certificado de válvula de segurança').click()
+    else:
+        page.goto(base+'/docs/gerador?equipamento=valvula')
+    def click(t):page.get_by_text(t,exact=True).first.click()
+    def sel(k,v):page.get_by_label(k,exact=True).select_option(label=v)
+    def download(name):
+        with page.expect_download() as d:click(name)
+        path=folder/d.value.suggested_filename
+        d.value.save_as(path)
+        return path
+    def extract(path,number=1):
+        dest=folder/'extraido.pdf'
+        subprocess.check_call(['pdfdetach','-save',str(number),'-o',str(dest),str(path)])
+        assert dest.read_bytes()==file.read_bytes()
+    section=page.locator('.workspace-docs section')
+    def fill(vals):
+        fields=section.locator('input[type=text]:visible,textarea:visible,input[type=date]:visible').all()
+        assert len(fields)==len(vals),(len(fields),len(vals))
+        for f,v in zip(fields,vals):f.fill(v)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.get_by_text('Certificado de válvula de segurança',exact=True).wait_for()
+    fill(['AULA-01','00','Laboratório Escola • SEM VALIDADE TÉCNICA','11.222.333/0001-81','Endereço fictício','Unidade Didática','04.252.011/0001-10','Oficina de aula','Bancada simulada','2026-05-15','2026-05-15'])
+    click('Próxima')
+    fill(['VS-01','V-101','Ar comprimido','Ação direta','Fabricante de exemplo','Modelo A','S01','Conexões de aula · sede metálica','Íntegra, lacre L01','10,00 bar manométricos','Sem correção adicional no caso didático VS-A'])
+    click('Próxima')
+    page.get_by_text('Bomba tipo marinheiro e manômetro padrão',exact=False).first.click()
+    click('Usar exemplo em bar')
+    assert '0,08' in section.inner_text()
+    page.locator('section summary').first.click()
+    sel('Unidade da série','bar')
+    sel('Referência de pressão','Manométrica')
+    fill(['VS-A · rev. 1 · item 3','Bancada de aula B01','Sistema pneumático simulado F01','Ar','22 °C','Manômetro padrão P-02','0 a 16 bar · 0,01 bar','CP-02 • Laboratório Escola • 01/04/2026','Controle didático até 01/04/2027 • referência de aula','Abertura brusca','VS-A · rev. 1 · critério de aula','2','Aproximadamente 95% · hipótese normal • exercício 7','10','0,20','0,04','10,34','10,02','10,04','10,03','Intervenção simulada OS 024','Fechamento fora do escopo'])
+    page.locator('section input[type=file]').first.set_input_files(file)
+    page.get_by_text(file.name).wait_for()
+    click('Próxima')
+    fill(['Método escolar EV-01 rev. 1','Condição fictícia EV-01 · 3 min · 2 mL/min','1 mL/min • exercício','L-02','Sem determinação de capacidade de vazão. EXEMPLO SEM VALIDADE.','Conforme plano de exercício, antes da próxima aula','Aluno • prática simulada','Instrutor fictício','Exemplo sem registro real','Exercício sem ART','2026-05-15'])
+    sel('Vedação','Não atende')
+    sel('Disposição','Conforme no escopo ensaiado')
+    click('Revisar certificado')
+    assert 'Parecer incompatível' in section.inner_text()
+    click('4 · Vedação e parecer')
+    sel('Vedação','Atende')
+    click('Revisar certificado')
+    page.get_by_text('Revisei dados',exact=False).wait_for()
+    draft=download('Baixar PDF')
+    extract(draft)
+    page.get_by_role('checkbox').check()
+    path=download('Baixar PDF')
+    extract(path)
+    content=subprocess.check_output(['pdftotext',str(path),'-']).decode()
+    assert all(x in content for x in ['PARA ASSINATURA','P-02','Fora da faixa','Dentro da faixa',file.name,'AULA-01'])
+    assert zipfile.is_zipfile(download('Baixar Word'))
+    click('Abrir ou salvar rascunho')
+    edited=download('Baixar rascunho')
+    assert file.name in json.loads(edited.read_text())['fields']['pdf']
+    page.locator('input[accept=".json,.ip13"]').first.set_input_files(edited)
+    page.get_by_text('MINUTA',exact=False).first.wait_for()
+    extract(download('Baixar PDF'))
+    print('Certificado, parecer, PDF, DOCX, anexo e rascunho OK',flush=True)
+    click('Trocar equipamento')
+    sel('Equipamento','Vaso de pressão')
+    def step(n):page.get_by_label('Mais detalhes').select_option(str(n))
+    step(3)
+    for name,value in [('Volume (m³)','0,5'),('Diâmetro interno de enquadramento (mm)','700'),('Pressão máxima de operação em módulo (MPa)','0,8')]:
+        page.get_by_label('Triagem · '+name,exact=True).fill(value)
+    sel('Classe na triagem','C')
+    click('Usar avaliação preliminar')
+    assert 'categoria preliminar V' in page.get_by_label('Enquadramento NR-13 e justificativa',exact=True).input_value()
+    sel('Disponível · Prontuário','Sim')
+    page.locator('section input[type=file]').first.set_input_files(file)
+    page.get_by_text(file.name,exact=True).wait_for()
+    step(4)
+    click('+ Adicionar registro')
+    page.locator('section input[type=file]').last.set_input_files(file)
+    page.get_by_text(file.name,exact=True).wait_for()
+    page.get_by_label('ID / série',exact=True).fill('UT-001')
+    page.get_by_label('Exame externo',exact=True).fill('Observação próxima ao dreno')
+    step(5)
+    click('Planejar pontos pelo desenho')
+    page.get_by_label('Mapa de referência').select_option('1')
+    page.locator('section svg [role=button]').first.click()
+    assert page.get_by_label('Medida (mm)',exact=True).input_value()==''
+    step(6)
+    click('+ Adicionar registro')
+    sel('Posição da foto','Exame externo')
+    page.locator('section input[type=file]').last.set_input_files('public/og-image.png')
+    page.locator('img[alt=Evidência]').wait_for()
+    step(8)
+    assert page.locator('.paper img[alt=Evidência]').count()==1
+    assert 'dreno' in page.locator('.paper img[alt=Evidência]').locator('../..').inner_text()
+    path=download('Baixar PDF')
+    extract(path,1)
+    extract(path,2)
+    assert not errors,errors
+    print('Triagem, mapa sem dados fictícios, foto por seção e dois PDFs íntegros OK')
+    b.close()

@@ -1,9 +1,9 @@
+import { CourseCards, categories as subjects } from '@/features/docs/components/CourseCards'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, BookOpen, Filter } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Mascot } from '@/components/Mascot'
-import { SectionHeading } from '@/components/SectionHeading'
 import { Seo } from '@/components/Seo'
 import { LoadingState } from '@/components/LoadingState'
 import { listPublishedCourses, type Course } from '@/services/courses'
@@ -16,6 +16,7 @@ const categories = [
   'Caldeiras',
   'Tubulações industriais',
   'Tanques metálicos',
+  'Válvulas de segurança',
   'Inspeção visual',
   'Ensaios não destrutivos',
   'Medição de espessura',
@@ -25,6 +26,7 @@ const categories = [
 export default function CourseCatalog() {
   const [searchParams, setSearchParams] = useSearchParams()
   const selected = searchParams.get('categoria') || 'Todos'
+  const localCourses = [...subjects, 'Todos', 'NR-13'].includes(selected)
   const [courses, setCourses] = useState<Course[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -81,8 +83,9 @@ export default function CourseCatalog() {
               </button>
             ))}
           </div>
+          {localCourses && <CourseCards category={selected} />}
           <div className="mt-10" aria-live="polite">
-            {loading ? (
+            {localCourses && (loading || error || courses.length === 0) ? null : loading ? (
               <LoadingState label="Carregando catálogo…" />
             ) : error ? (
               <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-8 text-center">
