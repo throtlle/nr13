@@ -31,7 +31,7 @@ export function DocsGenerator() {
   const guided = search.get('modo') === 'guiado'
   const [step, setStep] = useState(guided ? 1 : 0)
   const [approved, setApproved] = useState<typeof data | null>(null)
-  const [appendix, setAppendix] = useState(false)
+  const [appendix, setAppendix] = useState(true)
   function changeField(k: string, v: string) {
     if (k === 'Equipamento' && model && v !== f.Equipamento) {
       if (!confirm('Mudar de equipamento? Os dados técnicos e medições atuais serão descartados.'))
@@ -340,14 +340,20 @@ export function DocsGenerator() {
                 </details>
               )}
               {i === 2 && model && (
-                <details open={!guided} className="mt-6 rounded-xl bg-teal-50 p-4">
+                <details
+                  open={!guided || f.Equipamento === 'Vaso de pressão'}
+                  className="mt-6 rounded-xl bg-teal-50 p-4"
+                >
                   <summary className="mb-2 cursor-pointer font-bold">
                     Parâmetros do memorial
                   </summary>
                   <p className="mb-3">
                     Preencha apenas os dados aplicáveis. Use a condição corroída e o código da
                     placa. S e eficiências exigem fonte documental. Reserva zero deve ser explícita.
-                    Apenas pressão interna, sem cargas adicionais.
+                    Apenas pressão interna, sem cargas adicionais. S é a tensão admissível na
+                    temperatura de projeto e E é a eficiência de cada junta. Confirme novamente
+                    esses valores após mudanças de material ou temperatura. A comparação automática
+                    de temperatura considera valores não negativos.
                   </p>
                   <Fields keysList={params[f.Equipamento]} values={f} change={changeField} />
                   <p className="mt-3">{equipment(f)}</p>
@@ -414,7 +420,7 @@ export function DocsGenerator() {
                           change={change}
                         />
                         {guided && k === 'Pontos' && (
-                          <details className="mt-4">
+                          <details open className="mt-4">
                             <summary className="mb-3 cursor-pointer font-semibold text-petrol">
                               Calcular mínima, posicionar ou comparar histórico
                             </summary>

@@ -41,6 +41,7 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
         for idx in range(3):
             fits()
             page.locator('article a').filter(has_text='Iniciar simulação').nth(i).click()
+            if i<4:click('Três missões guiadas')
             opts=page.locator('section button[aria-pressed]')
             opts.nth(idx).click()
             click('Começar inspeção')
@@ -78,7 +79,7 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
         section.locator('select').nth(1).select_option(label='Periódica')
         section.locator('input[type=file]').last.set_input_files('public/og-image.png')
         page.locator('img[alt=Logotipo]').wait_for()
-        vals={'Instrumento / ID':'UT-01','ID / série':'UT-01','Medida (mm)':'6,20','Mínima de referência (mm)':'6,40','Empresa emissora':'Emissora teste','CNPJ da emissora':'11.222.333/0001-81','Cliente':'Cliente teste','CNPJ do cliente':'04.252.011/0001-10','Tag':'VP-900','Responsável técnico':'RT Exemplo','Signatários e funções':'Técnico A\nTécnico B'}
+        vals={'Leitura anterior (mm)':'6,6','Intervalo comparável (anos)':'2','Taxa histórica validada (mm/ano)':'0,25','Posição X (%)':'30','Posição Y (%)':'50','Instrumento / ID':'UT-01','ID / série':'UT-01','Medida (mm)':'6,20','Mínima de referência (mm)':'6,40','Empresa emissora':'Emissora teste','CNPJ da emissora':'11.222.333/0001-81','Cliente':'Cliente teste','CNPJ do cliente':'04.252.011/0001-10','Tag':'VP-900','Responsável técnico':'RT Exemplo','Signatários e funções':'Técnico A\nTécnico B'}
         for i in range(1,8):
             if i==4:
                 click('+ Adicionar instrumento')

@@ -1,3 +1,4 @@
+import { VesselLab } from '@/features/docs/components/VesselLab'
 import { LifeLab } from '@/features/docs/components/LifeLab'
 import { Comparator } from '@/features/docs/components/Comparator'
 import { ValveDrawing } from '@/features/docs/components/ValveDrawing'
@@ -34,7 +35,7 @@ export default function Simulator() {
 function Lab({ course: s }: { course?: Course }) {
   const plates: Plate[] = s ? atlas[s.slug] : []
   const [index, setIndex] = useState(0)
-  const [free, switchMode] = useState(false)
+  const [free, switchMode] = useState(s?.slug === 'vasos' ? 'vessel' : s ? 'life' : 'missions')
   const [run, restart] = useState(0)
   return (
     <div className="workspace-docs min-h-screen bg-slate-50 px-4 pb-16 pt-36 print:p-0">
@@ -48,16 +49,31 @@ function Lab({ course: s }: { course?: Course }) {
         </Link>
         {s && (
           <div className="mb-5 flex flex-wrap gap-2 print:hidden">
-            <Button variant={free ? 'outline' : 'default'} onClick={() => switchMode(false)}>
+            {s.slug === 'vasos' && (
+              <Button
+                variant={free === 'vessel' ? 'default' : 'outline'}
+                onClick={() => switchMode('vessel')}
+              >
+                Calcular costado e tampos
+              </Button>
+            )}
+            <Button
+              variant={free === 'missions' ? 'default' : 'outline'}
+              onClick={() => switchMode('missions')}
+            >
               Três missões guiadas
             </Button>
-            <Button variant={free ? 'default' : 'outline'} onClick={() => switchMode(true)}>
+            <Button
+              variant={free === 'life' ? 'default' : 'outline'}
+              onClick={() => switchMode('life')}
+            >
               Simular tamanho e vida remanescente
             </Button>
           </div>
         )}
-        {s && free && <LifeLab asset={s.type} />}
-        <div hidden={free}>
+        {free === 'vessel' && <VesselLab />}
+        {s && free === 'life' && <LifeLab asset={s.type} />}
+        <div hidden={free !== 'missions'}>
           <Exercise
             key={index + '-' + run}
             s={s}

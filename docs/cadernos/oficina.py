@@ -64,7 +64,7 @@ def oficina(k, tag, nr, page, math):
         part('Feche o percurso','No desenho, marque cada área como examinada, parcialmente examinada ou inacessível. Identifique método, condições de observação e limites. Confira o roteiro por componente nas páginas 19–26.'),
         norm+' &nbsp; Sequência autoral. Para ensaio visual formal, verificar ASME V Art. 9 se invocado e o código de aceitação.')
     aula('Onde medir a espessura?',
-        diagram(plate,codes)+part('Como ler o croqui',plate['origin'])+
+        diagram(plate,codes)+part('Como ler o croqui',plate['origin']+(' Para os dois tampos, veja pp. 68–70 e 87–90.' if k==0 else ''))+
         grid(['Ponto','Coordenada em mm','Por que aqui?'],[[i,*r] for i,r in zip(codes,entries)])+
         part('Como ampliar o mapa',d['expand'])+
         box('Teste de repetibilidade',f'Entregue o desenho a um colega. Se ele não reencontrar {codes[1]} sem ajuda, adicione medidas, referência permanente e foto. Em laranja, recorte para as contas. Veja todos os pontos nas pp. 65–73.'),
@@ -132,7 +132,7 @@ def oficina(k, tag, nr, page, math):
         part('Prova prática &nbsp; / &nbsp; 10 pontos','Cubra a parte inferior da folha. Resolva os cinco itens sem consultar o gabarito. Cada um vale dois pontos, um pela decisão e outro pela justificativa.')+
         table([('01 · Croqui',f'Descreva como um colega voltará ao ponto {codes[1]}.'),('02 · Verificação','No bloco de 3,00 mm a indicação final foi 3,09 mm. O que fazer com a campanha?'),('03 · Conta',f'Se a perda em {codes[1]} fosse a mesma em quatro anos, qual seria a taxa?'),('04 · Perfil',f'Qual valor muda a decisão em {codes[1]} e por que a série antiga não serve a ele?'),('05 · Aplicação',d['trap'])])+
         '<hr><label>Gabarito comentado</label>'+
-        part('01 &nbsp; '+entries[1][0],plate['origin'])+
+        part('01 &nbsp; '+entries[1][0],plate['origin']+(' Para os dois tampos, veja pp. 68–70 e 87–90.' if k==0 else ''))+
         part('02 &nbsp; Segregue os resultados','3,09 − 3,00 = +0,09 mm, acima do limite simulado de 0,05 mm. Investigue desde a última verificação aceita e defina repetições.')+
         part('03 e 04 &nbsp; Tempo e posição',fmt(loss)+' ÷ 4 = '+str(round(loss/4,3)).replace('.',',')+' mm/ano. O valor de '+fmt(low)+' mm a +10 mm está abaixo da referência e pertence a outra coordenada.')+
         part('05 &nbsp; Limite do método',d['answer']),
