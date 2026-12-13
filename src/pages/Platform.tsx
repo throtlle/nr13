@@ -55,6 +55,12 @@ export default function Platform() {
           </div>
         </section>
         <Link
+          to="/docs/gerador?exemplo=prontuario"
+          className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-orange-100 p-5 font-bold text-orange-950"
+        >
+          Ver prontuário calculado · exemplo de vaso de pressão <ArrowRight size={18} />
+        </Link>
+        <Link
           className="mt-4 flex items-center justify-between rounded-xl border border-petrol/30 bg-teal-50 p-5 font-bold text-petrol"
           to="/docs/gerador?equipamento=valvula"
         >

@@ -1,4 +1,15 @@
-import { local, component, fmt, methods, params, reportPoint as point } from '../engineering'
+import {
+  zone,
+  parts,
+  partOf,
+  vessel,
+  local,
+  component,
+  fmt,
+  methods,
+  params,
+  reportPoint as point,
+} from '../engineering'
 import type { Report, Values } from '../types'
 import { Fields } from './DocsStepFields'
 
@@ -158,6 +169,34 @@ export function Memorial({
                   {row['ID do ponto'] || 'Ponto ' + (i + 1)} ·{' '}
                   {row['Componente e coordenadas'] || 'Identifique o local abaixo'}
                 </strong>
+                {asset === vessel && (
+                  <label className="block mt-2 text-sm">
+                    Região do cálculo
+                    <select
+                      aria-label={'Região do cálculo ' + (i + 1)}
+                      className="block w-full rounded border p-2"
+                      value={partOf(row)}
+                      onChange={(e) => edit(zone, e.target.value)}
+                    >
+                      <option value="">Identificar componente</option>
+                      {parts.slice(0, 3).map((k, j) => (
+                        <option key={k} value={k}>
+                          {!j
+                            ? k
+                            : k +
+                              ' · ' +
+                              (data.fields['Tipo do vaso'] === 'Vertical'
+                                ? j === 1
+                                  ? 'superior'
+                                  : 'inferior'
+                                : j === 1
+                                  ? 'esquerdo'
+                                  : 'direito')}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <select
                   aria-label={'Cálculo rápido ' + (i + 1)}
                   className="my-2 block w-full rounded border p-2"

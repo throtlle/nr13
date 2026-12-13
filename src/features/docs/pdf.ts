@@ -20,7 +20,11 @@ export async function pdf(
       simulation
         ? 'SIMULAÇÃO    /    TREINAMENTO    /    SEM VALIDADE TÉCNICA'
         : root.dataset.dossier
-          ? 'MINUTA    /    RECONSTITUIÇÃO DE PRONTUÁRIO'
+          ? (root.dataset.dossier === 'demo'
+              ? 'SIMULAÇÃO    /    SEM VALIDADE TÉCNICA    /    '
+              : ready
+                ? ''
+                : 'MINUTA    /    ') + 'RECONSTITUIÇÃO DE PRONTUÁRIO'
           : certificate
             ? (ready ? '' : 'MINUTA    /    ') + 'CERTIFICADO    /    VÁLVULA DE SEGURANÇA'
             : ready
@@ -146,7 +150,11 @@ export async function pdf(
   embedFiles(doc, files)
   doc.save(
     root.dataset.dossier
-      ? 'minuta-prontuario.pdf'
+      ? root.dataset.dossier === 'demo'
+        ? 'exemplo-prontuario.pdf'
+        : ready
+          ? 'prontuario.pdf'
+          : 'minuta-prontuario.pdf'
       : simulation
         ? 'simulacao-' + simulation + '.pdf'
         : certificate

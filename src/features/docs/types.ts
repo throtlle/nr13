@@ -227,11 +227,13 @@ export const columns = {
     'Fonte e observação',
     component,
     ...local,
+    'Região do cálculo',
   ],
   Evidências: ['Ponto ou item', 'Legenda e data'],
 }
 export const calcKeys = (type: string) => params[type] ?? []
 import { params } from './engineering'
+import { dossierKeys } from './dossier'
 export type Section = keyof typeof columns
 export type Values = Record<string, string>
 export type Report = { fields: Values; rows: Partial<Record<Section, Values[]>> }
@@ -267,6 +269,7 @@ export function decode(raw: string, company: boolean): Report {
           'imagem',
           'logoCliente',
           'documentacao',
+          ...dossierKeys,
           'Título',
           'Foto da válvula',
           'pdf',

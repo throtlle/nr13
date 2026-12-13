@@ -8,7 +8,7 @@ import { QuickTech } from './Options'
 import { PlanPicker, MapDrawing, vesselViews } from './Map'
 import atlas from '../atlas.json'
 import { Analysis, books } from './Analysis'
-import { local, params, equipment } from '../engineering'
+import { local, params, equipment, invalidateStress } from '../engineering'
 import { toast } from 'sonner'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -68,6 +68,7 @@ export function DocsGenerator() {
         a.map((r) => ({ ...r, 'Mapa de origem': '', 'Componente e coordenadas': '' })),
       )
     }
+    invalidateStress(f, k, v, field)
     field(k, v)
   }
   const i = step - 1
@@ -559,7 +560,7 @@ export function DocsGenerator() {
               <div className="print:hidden">
                 {f['Doc Prontuário'] === 'Não' &&
                   ['Vaso de pressão', 'Caldeira'].includes(f.Equipamento) && (
-                    <Dossier data={data} change={field} />
+                    <Dossier data={data} change={changeField} />
                   )}
                 <div className="mb-5 rounded-xl bg-slate-50 p-4 text-sm">
                   <p className="font-bold text-navy">

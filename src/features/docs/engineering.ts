@@ -163,7 +163,7 @@ export function equipment(f: Values) {
     )
   return ''
 }
-export function point(f: Values, r: Values, index: number) {
+export function point(f: Values, r: Values, index: number, sizing = false) {
   const id = r['ID do ponto']?.trim() || '#' + (index + 1)
   const read = n(r['Medida (mm)']),
     manual = n(r['Mínima de referência (mm)'])
@@ -172,7 +172,7 @@ export function point(f: Values, r: Values, index: number) {
     alerts: string[] = []
   let calculated = NaN,
     pressure = NaN
-  if (!pos(read)) alerts.push('Leitura ausente ou inválida')
+  if (!sizing && !pos(read)) alerts.push('Leitura ausente ou inválida')
   if (method && method !== 'Memorial externo') {
     const tube = method === pipe && f.Equipamento === 'Tubulação'
     const cap = method === head && f.Equipamento === vessel
@@ -183,7 +183,8 @@ export function point(f: Values, r: Values, index: number) {
     const R = d / 2,
       D = n(f['D externo (mm)']),
       t = read - c
-    const basic = pos(read) && pos(p) && pos(s) && Number.isFinite(c) && c >= 0 && t > 0
+    const basic =
+      (sizing || (pos(read) && t > 0)) && pos(p) && pos(s) && Number.isFinite(c) && c >= 0
     if (
       method === boiler &&
       f.Equipamento === 'Caldeira' &&
@@ -193,7 +194,7 @@ export function point(f: Values, r: Values, index: number) {
       factor(et) &&
       y >= 0 &&
       y <= 1 &&
-      t < D / 6 &&
+      (sizing || t < D / 6) &&
       p / (2 * (s * et + p * y)) < 1 / 6
     ) {
       calculated = (p * D) / (2 * (s * et + p * y)) + c
@@ -250,7 +251,7 @@ export function point(f: Values, r: Values, index: number) {
       factor(b) &&
       p <= 0.385 * s * e &&
       p <= 1.25 * s * b &&
-      t <= R / 2
+      (sizing || t <= R / 2)
     ) {
       const hoop = (p * R) / (s * e - 0.6 * p),
         axial = (p * R) / (2 * s * b + 0.4 * p)
@@ -287,24 +288,26 @@ export function point(f: Values, r: Values, index: number) {
           ') = ' +
           fmt(axial) +
           ' mm.',
-        't útil = ' +
-          fmt(t) +
-          ' mm. Pressão local teórica min[SE(L)t/(R + 0,6t), 2SE(C)t/(R − 0,4t)] = min(' +
-          fmt(pa) +
-          ', ' +
-          fmt(pb) +
-          ') = ' +
-          fmt(Math.min(pa, pb)) +
-          ' MPa.',
       )
+      if (!sizing)
+        lines.push(
+          't útil = ' +
+            fmt(t) +
+            ' mm. Pressão local teórica min[SE(L)t/(R + 0,6t), 2SE(C)t/(R − 0,4t)] = min(' +
+            fmt(pa) +
+            ', ' +
+            fmt(pb) +
+            ') = ' +
+            fmt(Math.min(pa, pb)) +
+            ' MPa.',
+        )
     } else if (
       basic &&
       cap &&
       pos(d) &&
       factor(e) &&
       2 * s * e > 0.2 * p &&
-      t / d >= 0.002 &&
-      t / d < 0.25 &&
+      (sizing || (t / d >= 0.002 && t / d < 0.25)) &&
       p / (2 * s * e - 0.2 * p) >= 0.002 &&
       p / (2 * s * e - 0.2 * p) < 0.25
     ) {
@@ -323,12 +326,16 @@ export function point(f: Values, r: Values, index: number) {
           fmt(p) +
           ') = ' +
           fmt(calculated - c) +
-          ' mm. t útil = ' +
-          fmt(t) +
-          ' mm. 2SEt/(D + 0,2t) = ' +
-          fmt((2 * s * e * t) / (d + 0.2 * t)) +
-          ' MPa.',
+          ' mm.',
       )
+      if (!sizing)
+        lines.push(
+          't útil = ' +
+            fmt(t) +
+            ' mm. 2SEt/(D + 0,2t) = ' +
+            fmt((2 * s * e * t) / (d + 0.2 * t)) +
+            ' MPa.',
+        )
     } else if (
       basic &&
       tube &&
@@ -338,7 +345,7 @@ export function point(f: Values, r: Values, index: number) {
       y >= 0 &&
       y <= 1 &&
       p / (s * et) <= 0.385 &&
-      t < D / 6 &&
+      (sizing || t < D / 6) &&
       p / (2 * (s * et * w + p * y)) < 1 / 6
     ) {
       calculated = (p * D) / (2 * (s * et * w + p * y)) + c
@@ -454,7 +461,7 @@ export function point(f: Values, r: Values, index: number) {
         ' mm.',
     )
   let height = NaN
-  if (pos(calculated)) {
+  if (!sizing && pos(calculated)) {
     const net = read - n(f[geo[5]])
     const [, , allow, quality, w, y] = params.Tubulação.map((k) => n(f[k]))
     const diameter = n(f['D externo (mm)'])
@@ -552,8 +559,46 @@ export function point(f: Values, r: Values, index: number) {
   return { id, read, limit, margin, alerts, lines, pressure, calculated, manual, nominal, height }
 }
 
+export const zone = 'Região do cálculo'
+export const materialSource = 'Fonte de S e E, edição e tabela'
+export const parts = ['Costado', 'Tampo 1', 'Tampo 2', 'Cilindro']
+export function partOf(row: Values) {
+  const id = row['ID do ponto']?.trim() || ''
+  if (row[zone]) return row[zone]
+  if (row[component] === boiler) return parts[3]
+  if (/^TE(C|[0-9]+)$/.test(id)) return parts[1]
+  if (/^TD(C|[0-9]+)$/.test(id)) return parts[2]
+  if (row[component] === shell || /^[A-D](03|06|09|12)$/.test(id)) return parts[0]
+  return ''
+}
+export function partKeys(part: string) {
+  return [
+    'Material',
+    geo[2],
+    materialSource,
+    geo[5],
+    ...(part.startsWith('Tampo') ? ['E do tampo'] : []),
+  ]
+}
+export function inputsFor(f: Values, part: string) {
+  if (!part || !parts.includes(part)) return f
+  const specific = { ...f }
+  for (const k of partKeys(part)) {
+    const v = f[part + ' · ' + k]?.trim()
+    if (v) specific[k] = v
+  }
+  // A different material cannot silently inherit another plate's allowable stress.
+  if (f[part + ' · Material']?.trim() || f[part + ' · ' + geo[2]]?.trim()) {
+    specific[geo[2]] = f[part + ' · ' + geo[2]] || ''
+    specific[materialSource] = f[part + ' · ' + materialSource] || ''
+  }
+  return specific
+}
+
 // The training datasets use point directly. Reports must identify their design basis.
-export function reportPoint(f: Values, r: Values, index: number) {
+export function reportPoint(f: Values, r: Values, index: number, sizing = false) {
+  const part = partOf(r)
+  f = inputsFor(f, part)
   const model = r[component]
   if (!model || model === 'Memorial externo') return point(f, r, index)
   const codes: Record<string, string> = {
@@ -576,9 +621,19 @@ export function reportPoint(f: Values, r: Values, index: number) {
     !['Horizontal', 'Vertical'].includes(f['Tipo do vaso'])
   )
     missing.push('Geometria fora do modelo cilíndrico. Use memorial específico.')
+  if ((model === head || model === shell || model === boiler) && !f.Material?.trim())
+    missing.push('Identifique o material do componente.')
+  if ((model === head || model === shell) && !f['Tipo do vaso'])
+    missing.push('Identifique o tipo do vaso.')
+  const fixedPart = r['Mapa de origem'] ? partOf({ ...r, [zone]: '', [component]: '' }) : ''
+  if (
+    (f.Equipamento === vessel && fixedPart && fixedPart !== part) ||
+    (model === shell && part !== parts[0]) ||
+    (model === head && ![parts[1], parts[2]].includes(part))
+  )
+    missing.push('Confira a região do ponto e a geometria selecionada.')
   if (model === head) {
-    const id = r['ID do ponto'] || ''
-    const key = id.startsWith('TE') ? 'Tampo 1' : id.startsWith('TD') ? 'Tampo 2' : ''
+    const key = part
     if (
       key
         ? f[key] !== 'Elipsoidal 2:1'
@@ -613,7 +668,16 @@ export function reportPoint(f: Values, r: Values, index: number) {
     result.lines.unshift('Cálculo suspenso. ' + missing.join(' '))
     return result
   }
-  const result = point(f, r, index)
+  const result = point(f, r, index, sizing)
+  if (part)
+    result.lines.unshift(
+      part +
+        ' · ' +
+        (f.Material || 'Material não informado') +
+        ' · S = ' +
+        (f[geo[2]] || 'pendente') +
+        ' MPa.',
+    )
   result.lines.unshift(
     'Base informada • ' +
       basis +
@@ -627,4 +691,26 @@ export function reportPoint(f: Values, r: Values, index: number) {
       '. Confirmar aplicabilidade, limites e fatores na edição indicada.',
   )
   return result
+}
+
+// Material and design temperature determine the allowable stress. On a change,
+// don't carry the previous stress and its reference into a new calculation.
+export function invalidateStress(
+  f: Values,
+  key: string,
+  value: string,
+  change: (k: string, v: string) => void,
+) {
+  if (f[key] === value) return
+  const prefix = parts.find((p) => key === p + ' · Material')
+  if (
+    !prefix &&
+    !['Temperatura de projeto (°C)', 'Código de projeto e edição', 'Material'].includes(key)
+  )
+    return
+  const prefixes = prefix ? [prefix + ' · '] : ['', ...parts.map((p) => p + ' · ')]
+  for (const p of prefixes) {
+    if (f[p + geo[2]]) change(p + geo[2], '')
+    if (f[p + materialSource]) change(p + materialSource, '')
+  }
 }
