@@ -1,5 +1,5 @@
 import { columns, groups, models, type Report, type Section } from './types'
-import { component, point } from './engineering'
+import { component, point, vessel, params, n } from './engineering'
 
 export const references: Record<keyof typeof models, string> = {
   'Vaso de pressão': '13.5.4.11',
@@ -113,6 +113,15 @@ export function review({ fields: f, rows }: Report) {
     issues[5].push('Fotos das anomalias ou declaração de ausência no índice')
   if (!rows.Pontos?.length)
     warnings.push('Sem pontos de espessura. Confirme o escopo e as limitações de acesso.')
+  if (
+    type === vessel &&
+    rows.Pontos?.some((r) => r[component] && r[component] !== 'Memorial externo')
+  ) {
+    for (const key of params[vessel].slice(9, 13))
+      if (!Number.isFinite(n(f[key])) || (key.includes('MPa') && !n(f[key]))) issues[2].push(key)
+    if (!f['Fonte de S e E, edição e tabela']?.trim())
+      issues[2].push('Fonte de S e E, edição e tabela')
+  }
   sections.forEach((list, i) =>
     list.forEach((section) => {
       const items = rows[section] || []
@@ -120,8 +129,17 @@ export function review({ fields: f, rows }: Report) {
         if (section === 'Pontos') {
           const result = point(f, row, j)
           for (const msg of result.alerts) {
+            if (
+              f['Parecer do profissional habilitado']?.startsWith('Integridade demonstrada') &&
+              (msg.startsWith('Espessura igual') || msg.includes('acima d'))
+            )
+              issues[6].push('Reconciliar parecer com o desvio em ' + result.id)
             const note = result.id + ' · ' + msg
-            if (msg.startsWith('Espessura igual') || msg.startsWith('Sem perda positiva'))
+            if (
+              msg.startsWith('Espessura igual') ||
+              msg.startsWith('Sem perda positiva') ||
+              msg.includes('acima d')
+            )
               warnings.push(note)
             else issues[i].push(note)
           }

@@ -1,3 +1,4 @@
+import { component, shell, head } from '../engineering'
 import atlas from '../atlas.json'
 import { useState } from 'react'
 import type { Values } from '../types'
@@ -71,6 +72,7 @@ export function PlanPicker({
   add: (v: Values[]) => void
 }) {
   const [index, set] = useState(0)
+  const [confirmed, confirm] = useState(false)
   const plate = plates[index]
   function insert(id?: string) {
     const points = plate.points.filter(
@@ -94,6 +96,43 @@ export function PlanPicker({
       <summary className="cursor-pointer font-semibold text-petrol">
         Planejar pontos pelo desenho
       </summary>
+      {plates === atlas.vasos && (
+        <div className="my-3 rounded-lg bg-teal-50 p-3 text-sm">
+          <label>
+            <input
+              type="checkbox"
+              checked={confirmed}
+              onChange={(e) => confirm(e.target.checked)}
+            />{' '}
+            Confirmei costado cilíndrico e dois tampos elipsoidais 2:1 sob pressão interna, com
+            parâmetros de projeto compatíveis.
+          </label>
+          <button
+            disabled={!confirmed}
+            className="mt-3 block font-semibold text-petrol underline disabled:text-slate-500"
+            onClick={() => {
+              const batch = plates
+                .slice(0, 2)
+                .flatMap((a, i) =>
+                  a.points
+                    .filter((p) => !items.some((r) => r['ID do ponto'] === p.id))
+                    .map((p) => ({
+                      'ID do ponto': p.id,
+                      'Componente e coordenadas': p.where,
+                      'Mapa de origem': a.title,
+                      [component]: i ? head : shell,
+                    })),
+                )
+              add(batch)
+              toast.success(
+                batch.length + ' novos pontos sem leituras. Confira coordenadas e modelos.',
+              )
+            }}
+          >
+            Inserir costado e dois tampos com modelos de cálculo
+          </button>
+        </div>
+      )}
       <select
         className="my-3 w-full rounded border p-2"
         aria-label="Mapa de referência"

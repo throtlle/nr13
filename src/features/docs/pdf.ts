@@ -32,11 +32,16 @@ export async function pdf(
   }
   start()
   for (const node of await blocks(root)) {
+    if (node.dataset.newPage) {
+      doc.addPage()
+      start()
+    }
     if (node instanceof HTMLImageElement) {
       await node.decode()
       const k = Math.min(
         162 / node.naturalWidth,
-        (node.alt === 'Logo' ? 19 : simulation ? 38 : 88) / node.naturalHeight,
+        (node.alt === 'Logo' ? 19 : simulation === 'VP-34' ? 72 : simulation ? 38 : 88) /
+          node.naturalHeight,
       )
       const height = node.naturalHeight * k
       if (y + height > 276) {

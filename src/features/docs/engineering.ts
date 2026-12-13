@@ -33,6 +33,11 @@ export const params: Record<string, string[]> = {
     'Diâmetro interno de enquadramento (mm)',
     ...geo,
     'E do tampo',
+    'Pressão local de trabalho (MPa)',
+    'PMTA de placa (MPa)',
+    'Temperatura de trabalho (°C)',
+    'Temperatura de projeto (°C)',
+    'Fonte de S e E, edição e tabela',
   ],
   Tubulação: [
     geo[0],
@@ -106,7 +111,7 @@ export function equipment(f: Values) {
       intro +
       'Classe ' +
       fluid +
-      ', grupo ' +
+      ', grupo de potencial de risco ' +
       group +
       ', categoria preliminar ' +
       cat +
@@ -156,7 +161,8 @@ export function point(f: Values, r: Values, index: number) {
   const method = r[component]
   const lines: string[] = [],
     alerts: string[] = []
-  let calculated = NaN
+  let calculated = NaN,
+    pressure = NaN
   if (!pos(read)) alerts.push('Leitura ausente ou inválida')
   if (method && method !== 'Memorial externo') {
     const tube = method === pipe && f.Equipamento === 'Tubulação'
@@ -242,6 +248,7 @@ export function point(f: Values, r: Values, index: number) {
       calculated = Math.max(hoop, axial) + c
       const pa = (s * e * t) / (R + 0.6 * t),
         pb = (2 * s * b * t) / (R - 0.4 * t)
+      pressure = Math.min(pa, pb)
       lines.push(
         'ASME VIII-1 UG-27 • R = ' +
           fmt(R) +
@@ -293,6 +300,7 @@ export function point(f: Values, r: Values, index: number) {
       p / (2 * s * e - 0.2 * p) < 0.25
     ) {
       calculated = (p * d) / (2 * s * e - 0.2 * p) + c
+      pressure = (2 * s * e * t) / (d + 0.2 * t)
       lines.push(
         'ASME VIII-1 UG-32 • PD/(2SE − 0,2P) = ' +
           fmt(p) +
@@ -414,5 +422,34 @@ export function point(f: Values, r: Values, index: number) {
       }
     }
   }
-  return { id, read, limit, margin, alerts, lines }
+  if (pos(pressure)) {
+    const [work, rating, actual, design] = params[vessel].slice(9, 13).map((k) => n(f[k]))
+    if (pos(work)) {
+      lines.push(
+        'Pressão local teórica menos trabalho = ' +
+          fmt(pressure) +
+          ' − ' +
+          fmt(work) +
+          ' = ' +
+          fmt(pressure - work) +
+          ' MPa.',
+      )
+      if (work > pressure) alerts.push('Trabalho acima da pressão local teórica')
+      if (pos(rating)) lines.push('PMTA de placa menos trabalho = ' + fmt(rating - work) + ' MPa.')
+      if (work > rating || work > n(f[geo[0]])) alerts.push('Trabalho acima da PMTA ou do projeto')
+    }
+    if (Number.isFinite(actual) && Number.isFinite(design)) {
+      lines.push(
+        'Temperatura de projeto menos trabalho = ' +
+          fmt(design) +
+          ' − ' +
+          fmt(actual) +
+          ' = ' +
+          fmt(design - actual) +
+          ' °C. Confirmar S na temperatura aplicável e limites inferiores.',
+      )
+      if (actual > design) alerts.push('Temperatura acima do projeto')
+    }
+  }
+  return { id, read, limit, margin, alerts, lines, pressure }
 }
