@@ -47,6 +47,9 @@ export const params: Record<string, string[]> = {
     'W de solda',
     'Y do código',
     geo[5],
+    'Pressão local de trabalho (MPa)',
+    'Temperatura de projeto (°C)',
+    'Fonte de S e E, edição e tabela',
   ],
   Caldeira: [
     'Pressão de operação (kPa)',
@@ -60,6 +63,9 @@ export const params: Record<string, string[]> = {
     'E de qualidade',
     'Y do código',
     geo[5],
+    'Pressão local de trabalho (MPa)',
+    'Temperatura de projeto (°C)',
+    'Fonte de S e E, edição e tabela',
   ],
   'Tanque metálico': [
     'Massa específica (kg/m³)',
@@ -70,6 +76,9 @@ export const params: Record<string, string[]> = {
     geo[2],
     'E de qualidade',
     geo[5],
+    'Temperatura de projeto (°C)',
+    'Fonte de S e E, edição e tabela',
+    'Ano da edição da API 653',
   ],
 }
 export const n = (s?: string) =>
@@ -422,7 +431,94 @@ export function point(f: Values, r: Values, index: number) {
       }
     }
   }
+  const nominal = n(r['Nominal (mm)'])
+  if (r['Nominal (mm)']?.trim() && !pos(nominal)) alerts.push('Espessura nominal inválida')
+  if (pos(nominal) && pos(read))
+    lines.unshift(
+      'Nominal menos medida = ' +
+        fmt(nominal) +
+        ' − ' +
+        fmt(read) +
+        ' = ' +
+        fmt(nominal - read) +
+        ' mm. Diferença dimensional, sem inferir corrosão.',
+    )
+  if (pos(manual) && pos(read))
+    lines.push(
+      'Medida menos mínima do memorial = ' +
+        fmt(read) +
+        ' − ' +
+        fmt(manual) +
+        ' = ' +
+        fmt(read - manual) +
+        ' mm.',
+    )
+  let height = NaN
+  if (pos(calculated)) {
+    const net = read - n(f[geo[5]])
+    const [, , allow, quality, w, y] = params.Tubulação.map((k) => n(f[k]))
+    const diameter = n(f['D externo (mm)'])
+    if (method === pipe || method === boiler) {
+      const factor = method === pipe ? w : 1
+      const inverse = (2 * allow * quality * factor * net) / (diameter - 2 * y * net)
+      if (
+        pos(inverse) &&
+        net < diameter / 6 &&
+        (method !== pipe || inverse / (allow * quality) <= 0.385)
+      ) {
+        pressure = inverse
+        lines.push(
+          'Pressão teórica da parede = 2 × ' +
+            fmt(allow) +
+            ' × ' +
+            fmt(quality) +
+            ' × ' +
+            fmt(factor) +
+            ' × ' +
+            fmt(net) +
+            ' / (' +
+            fmt(diameter) +
+            ' − 2 × ' +
+            fmt(y) +
+            ' × ' +
+            fmt(net) +
+            ') = ' +
+            fmt(pressure) +
+            ' MPa. Espessura útil descontada da parcela adicional.',
+        )
+      } else lines.push('Inversão fora do domínio. Requer avaliação específica.')
+    }
+    if (method === tank && margin <= 1e-9 && pos(net)) {
+      const [, , d, , g, s, e] = params['Tanque metálico'].map((k) => n(f[k]))
+      height = 0.3 + (net * s * e) / (4.9 * d * g)
+      lines.push(
+        'Coluna teórica acima da base do anel = 0,3 + ' +
+          fmt(net) +
+          ' × ' +
+          fmt(s) +
+          ' × ' +
+          fmt(e) +
+          ' / (4,9 × ' +
+          fmt(d) +
+          ' × ' +
+          fmt(g) +
+          ') = ' +
+          fmt(height) +
+          ' m. Não define nível autorizado de enchimento.',
+      )
+    }
+  }
   if (pos(pressure)) {
+    lines.push(
+      'Pressão teórica local menos projeto = ' +
+        fmt(pressure) +
+        ' − ' +
+        fmt(n(f[geo[0]])) +
+        ' = ' +
+        fmt(pressure - n(f[geo[0]])) +
+        ' MPa. Não altera a PMTA.',
+    )
+
     const [work, rating, actual, design] = params[vessel].slice(9, 13).map((k) => n(f[k]))
     if (pos(work)) {
       lines.push(
@@ -451,5 +547,84 @@ export function point(f: Values, r: Values, index: number) {
       if (actual > design) alerts.push('Temperatura acima do projeto')
     }
   }
-  return { id, read, limit, margin, alerts, lines, pressure }
+  if (margin <= 1e-9 && !pos(pressure) && !pos(height))
+    lines.push('Sem modelo de inversão aplicável. Reavaliar o memorial e as condições de serviço.')
+  return { id, read, limit, margin, alerts, lines, pressure, calculated, manual, nominal, height }
+}
+
+// The training datasets use point directly. Reports must identify their design basis.
+export function reportPoint(f: Values, r: Values, index: number) {
+  const model = r[component]
+  if (!model || model === 'Memorial externo') return point(f, r, index)
+  const codes: Record<string, string> = {
+    [shell]: 'ASME VIII-1',
+    [head]: 'ASME VIII-1',
+    [pipe]: 'ASME B31.3',
+    [boiler]: 'ASME I',
+    [tank]: 'API 650',
+  }
+  const code = codes[model]
+  const basis = f['Código de projeto e edição']?.trim() || ''
+  const source = f['Fonte de S e E, edição e tabela']?.trim()
+  const year = (s: string) =>
+    /^\d{4}$/.test(s) && Number(s) >= 1900 && Number(s) <= new Date().getFullYear()
+  const api = f['Ano da edição da API 653']?.trim() || ''
+  const missing: string[] = []
+  if (
+    (model === shell || model === head) &&
+    f['Tipo do vaso'] &&
+    !['Horizontal', 'Vertical'].includes(f['Tipo do vaso'])
+  )
+    missing.push('Geometria fora do modelo cilíndrico. Use memorial específico.')
+  if (model === head) {
+    const id = r['ID do ponto'] || ''
+    const key = id.startsWith('TE') ? 'Tampo 1' : id.startsWith('TD') ? 'Tampo 2' : ''
+    if (
+      key
+        ? f[key] !== 'Elipsoidal 2:1'
+        : ['Tampo 1', 'Tampo 2'].some((k) => f[k] !== 'Elipsoidal 2:1')
+    )
+      missing.push(
+        'UG-32 disponível somente para tampo elipsoidal 2:1 identificado. Confira a geometria.',
+      )
+  }
+  if (
+    !code ||
+    !methods[f.Equipamento]?.includes(model) ||
+    !basis.startsWith(code + ' · edição ') ||
+    !year(basis.slice((code + ' · edição ').length))
+  )
+    missing.push(
+      'Modelo restrito a ' +
+        (code || 'código suportado') +
+        ' com edição informada. Confira o prontuário ou use memorial externo.',
+    )
+  if (model === tank && !year(api))
+    missing.push('Informe a edição da API 653 para avaliação em serviço.')
+  if (!source) missing.push('Informe a fonte de S e E, edição e tabela.')
+  const temp = f['Temperatura de projeto (°C)']
+  if (!Number.isFinite(n(temp)))
+    missing.push(
+      'Informe a temperatura de projeto. Para temperatura negativa use memorial externo.',
+    )
+  if (missing.length) {
+    const result = point(f, { ...r, [component]: 'Memorial externo' }, index)
+    result.alerts.unshift(...missing)
+    result.lines.unshift('Cálculo suspenso. ' + missing.join(' '))
+    return result
+  }
+  const result = point(f, r, index)
+  result.lines.unshift(
+    'Base informada • ' +
+      basis +
+      (model === tank ? ' • API 653 edição ' + api : '') +
+      ' • ' +
+      model +
+      ' • ' +
+      temp +
+      ' °C • ' +
+      source +
+      '. Confirmar aplicabilidade, limites e fatores na edição indicada.',
+  )
+  return result
 }

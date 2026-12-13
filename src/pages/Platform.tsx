@@ -33,8 +33,8 @@ export default function Platform() {
               Relatório profissional
             </h2>
             <p className="mt-2 max-w-lg text-sm leading-6 text-slate-200">
-              Use seus dados, logotipo e medições. Revise o documento e baixe em PDF ou Word para
-              assinatura.
+              Comece pela placa. Registre exames e certificados, marque os pontos no desenho e
+              confira o memorial. Exporte em PDF ou Word com os logotipos da emissora e do cliente.
             </p>
           </div>
           <div className="relative flex flex-wrap gap-3">

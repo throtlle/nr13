@@ -64,9 +64,11 @@ export function MapDrawing({
 }
 export function PlanPicker({
   plates,
+  allowBatch,
   items,
   add,
 }: {
+  allowBatch: boolean
   plates: Plate[]
   items: Values[]
   add: (v: Values[]) => void
@@ -87,16 +89,19 @@ export function PlanPicker({
         'ID do ponto': p.id,
         'Componente e coordenadas': p.where,
         'Mapa de origem': plate.title,
+        ...(allowBatch && plates[0].title === atlas.vasos[0].title && index < 2
+          ? { [component]: index ? head : shell }
+          : {}),
       })),
     )
     toast.success(points.length + ' ponto(s) inserido(s) sem leituras. Confira e adapte as cotas.')
   }
   return (
-    <details className="my-5 rounded-xl border p-4">
+    <details open className="my-5 rounded-xl border p-4">
       <summary className="cursor-pointer font-semibold text-petrol">
-        Planejar pontos pelo desenho
+        1 · Clique no desenho para adicionar um ponto
       </summary>
-      {plates === atlas.vasos && (
+      {allowBatch && plates[0].title === atlas.vasos[0].title && (
         <div className="my-3 rounded-lg bg-teal-50 p-3 text-sm">
           <label>
             <input
@@ -111,25 +116,23 @@ export function PlanPicker({
             disabled={!confirmed}
             className="mt-3 block font-semibold text-petrol underline disabled:text-slate-500"
             onClick={() => {
-              const batch = plates
-                .slice(0, 2)
-                .flatMap((a, i) =>
-                  a.points
-                    .filter((p) => !items.some((r) => r['ID do ponto'] === p.id))
-                    .map((p) => ({
-                      'ID do ponto': p.id,
-                      'Componente e coordenadas': p.where,
-                      'Mapa de origem': a.title,
-                      [component]: i ? head : shell,
-                    })),
-                )
+              const batch = plates.slice(0, 2).flatMap((a, i) =>
+                a.points
+                  .filter((p) => !items.some((r) => r['ID do ponto'] === p.id))
+                  .map((p) => ({
+                    'ID do ponto': p.id,
+                    'Componente e coordenadas': p.where,
+                    'Mapa de origem': a.title,
+                    [component]: i ? head : shell,
+                  })),
+              )
               add(batch)
               toast.success(
                 batch.length + ' novos pontos sem leituras. Confira coordenadas e modelos.',
               )
             }}
           >
-            Inserir costado e dois tampos com modelos de cálculo
+            Adicionar 34 locais vazios · 16 no costado e 9 em cada tampo
           </button>
         </div>
       )}
@@ -158,4 +161,94 @@ export function PlanPicker({
       </Button>
     </details>
   )
+}
+
+// Only static shapes and generated coordinates enter the SVG markup.
+export function vesselViews(f: Values): Plate[] {
+  const vertical = f['Tipo do vaso'] === 'Vertical'
+  const ends = vertical ? ['superior', 'inferior'] : ['esquerdo', 'direito']
+  const shape = (name: string) =>
+    name === 'Plano'
+      ? 'V108'
+      : name === 'Cônico'
+        ? 'L-34 54 L0 108'
+        : name === 'Hemisférico'
+          ? 'A54 54 0 0 0 0 108'
+          : name === 'Elipsoidal 2:1'
+            ? 'A27 54 0 0 0 0 108'
+            : 'Q-44 54 0 108'
+  const body =
+    '<g fill="#ddf2f1" stroke="#155570" stroke-width="2"><rect width="320" height="108"/><path d="M0 0' +
+    shape(f['Tampo 1']) +
+    'Z"/><path transform="translate(320 0) scale(-1 1)" d="M0 0' +
+    shape(f['Tampo 2']) +
+    'Z"/></g>' +
+    [0, 1, 2, 3]
+      .map(
+        (i) =>
+          '<path stroke="#db570a" stroke-dasharray="5 3" d="M' +
+          (40 + 80 * i) +
+          ' 0v108"/><text x="' +
+          (40 + 80 * i) +
+          '" y="-9">' +
+          'ABCD'[i] +
+          '</text>',
+      )
+      .join('')
+  const spots = [0, 1, 2, 3].map((i) =>
+    vertical ? [300 + 205 * (i % 2), 86 + 157 * Math.floor(i / 2)] : [88 + 161 * i, 252],
+  )
+  const art =
+    '<g text-anchor="middle" fill="#143b56" font-family="Arial" font-size="15" font-weight="bold"><g transform="' +
+    (vertical ? 'translate(155 51) rotate(90) scale(.71)' : 'translate(170 32)') +
+    '">' +
+    body +
+    '</g>' +
+    spots
+      .map(
+        ([x, y], i) =>
+          '<circle cx="' +
+          x +
+          '" cy="' +
+          y +
+          '" r="50" stroke="#155570" fill="#ddf2f1"/><text x="' +
+          x +
+          '" y="' +
+          (y + 5) +
+          '">' +
+          'ABCD'[i] +
+          '</text>',
+      )
+      .join('') +
+    '</g>'
+  return atlas.vasos.slice(0, vertical ? 2 : 3).map((plate, j) => {
+    if (j === 2) return plate
+    return {
+      ...plate,
+      art:
+        j === 0
+          ? art
+          : vertical
+            ? plate.art
+                .replace('observador à esquerda   →   direita', 'vista de cima para baixo')
+                .replace('esquerdo', 'superior')
+                .replace('direito', 'inferior')
+            : plate.art,
+      origin: vertical
+        ? 'Vista de cima para baixo. A fica perto do topo. TE identifica o tampo superior e TD o inferior.'
+        : 'Vista da esquerda para a direita. A fica perto do tampo esquerdo.',
+      more: 'Defina o sentido de 12 h por uma referência fixa e registre as distâncias reais. Os círculos são vistas de frente.',
+      points: plate.points.map((p, i) => {
+        if (j)
+          return { ...p, where: p.where.replace('esquerdo', ends[0]).replace('direito', ends[1]) }
+        const [cx, cy] = spots[Math.floor(i / 4)]
+        return {
+          ...p,
+          x: cx + [0, 50, 0, -50][i % 4],
+          y: cy + [-50, 0, 50, 0][i % 4],
+          where: 'Costado · seção ' + p.id[0] + ' · ' + p.id.slice(1) + ' h',
+        }
+      }),
+    }
+  })
 }

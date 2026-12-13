@@ -46,8 +46,9 @@ export const DOCS_STEPS: DocsStep[] = [
     id: 5,
     slug: 'medicoes',
     short: 'Medições',
-    title: 'Medições e memoriais',
-    description: 'Organize o mapa, registre leituras e referencie o memorial aprovado.',
+    title: 'Onde mediu e quanto encontrou?',
+    description:
+      'Selecione no desenho apenas os locais medidos. Registre as leituras em mm e compare com o limite documentado ou calculado.',
   },
   {
     id: 6,
@@ -76,6 +77,8 @@ export const DOCS_STEPS: DocsStep[] = [
 export const models = {
   'Vaso de pressão': [
     'Tipo do vaso',
+    'Tampo 1',
+    'Tampo 2',
     'Certificado das válvulas de segurança',
     'Volume (m³)',
     'Classe do fluido',
@@ -128,6 +131,7 @@ export const groups = [
   [
     'Equipamento',
     'Tipo de inspeção',
+    'Localização na planta',
     'Nº do relatório',
     'Revisão',
     ...profile,
@@ -142,7 +146,6 @@ export const groups = [
     'Modelo',
     'Ano',
     'Nº de série',
-    'Localização na planta',
     'Início',
     'Fim',
     'Equipe e qualificações',
@@ -160,6 +163,9 @@ export const groups = [
   [
     'Escopo, procedimentos e critérios',
     'Liberação e limitações de acesso',
+    'Medição de espessura realizada?',
+    'Como foi feito o exame externo',
+    'Como foi feito o exame interno ou por que não se aplica',
     'Exame externo',
     'Exame interno ou justificativa',
     'Dispositivos de segurança e controles',
@@ -239,7 +245,7 @@ export function decode(raw: string, company: boolean): Report {
       if (value === undefined) continue
       if (
         typeof value !== 'string' ||
-        (['imagem', 'Foto da válvula'].includes(k) &&
+        (['imagem', 'logoCliente', 'Foto da válvula'].includes(k) &&
           value &&
           !/^data:image\/(jpeg|png);base64,[a-zA-Z0-9+/]+=*$/.test(value))
       )
@@ -259,6 +265,8 @@ export function decode(raw: string, company: boolean): Report {
           ...Object.values(params).flat(),
           ...Object.values(models).flat(),
           'imagem',
+          'logoCliente',
+          'documentacao',
           'Título',
           'Foto da válvula',
           'pdf',

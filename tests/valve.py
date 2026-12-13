@@ -87,7 +87,7 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     sel('Classe na triagem','C')
     click('Usar avaliação preliminar')
     assert 'categoria preliminar V' in page.get_by_label('Enquadramento NR-13 e justificativa',exact=True).input_value()
-    sel('Disponível · Prontuário','Sim')
+    sel('Disponível · Prontuário','Sim, fornecido pelo cliente')
     page.locator('section input[type=file]').first.set_input_files(file)
     page.get_by_text(file.name,exact=True).wait_for()
     step(4)
@@ -97,7 +97,6 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     page.get_by_label('ID / série',exact=True).fill('UT-001')
     page.get_by_label('Exame externo',exact=True).fill('Observação próxima ao dreno')
     step(5)
-    click('Planejar pontos pelo desenho')
     page.get_by_label('Mapa de referência').select_option('1')
     page.locator('section svg [role=button]').first.click()
     assert page.get_by_label('Medida (mm)',exact=True).input_value()==''

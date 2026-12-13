@@ -4,8 +4,19 @@ import { toast } from 'sonner'
 import { Options } from './Options'
 import { fixed, valve } from '../valve'
 import { models } from '../types'
+const ends = [
+  'Elipsoidal 2:1',
+  'Torisférico',
+  'Hemisférico',
+  'Plano',
+  'Cônico',
+  'Outro · descrever na geometria',
+]
 const choices: Record<string, string[]> = {
   ...fixed,
+  'Tampo 1': ends,
+  'Tampo 2': ends,
+  'Medição de espessura realizada?': ['Sim', 'Não'],
   Equipamento: [...Object.keys(models), valve],
   [component]: ['Memorial externo'],
   'Classe do fluido': ['A', 'B', 'C', 'D'],
@@ -64,7 +75,22 @@ export function Fields({
             }
           >
             <label htmlFor={props.id} className="block mt-1">
-              {k === 'Fim' ? 'Data da inspeção (fim)' : k}
+              {(
+                {
+                  'Tampo 1':
+                    values['Tipo do vaso'] === 'Vertical' ? 'Tampo superior' : 'Tampo esquerdo',
+                  'Tampo 2':
+                    values['Tipo do vaso'] === 'Vertical' ? 'Tampo inferior' : 'Tampo direito',
+                  'Nº de série': 'Nº de identificação ou série da placa',
+                  'Plano, croqui e referência de coordenadas':
+                    'Onde começou a medir? Indique o desenho e o ponto de partida',
+                  'Componente e coordenadas': 'Local exato · peça, distância e lado',
+                  'Intervalo comparável (anos)': 'Anos entre leituras no mesmo local',
+                  'Limitações e regiões sem cobertura': 'Que partes ficaram sem exame e por quê?',
+                  'Exame externo': 'Resultado do exame externo',
+                  'Exame interno ou justificativa': 'Resultado do exame interno ou justificativa',
+                } as Record<string, string>
+              )[k] || (k === 'Fim' ? 'Data da inspeção (fim)' : k)}
             </label>
             {!choices[k] && <Options name={k} values={values} change={change} />}
             {choices[k] ? (
@@ -87,9 +113,11 @@ export function Fields({
 }
 export function Picture({
   logo = false,
+  client = false,
   value,
   change,
 }: {
+  client?: boolean
   logo?: boolean
   value?: string
   change: (url: string) => void
@@ -118,7 +146,8 @@ export function Picture({
   return (
     <div className="my-4 rounded-xl border border-dashed p-4">
       <label className="text-sm font-semibold">
-        {logo ? 'Logotipo da emissora' : 'Fotografia'} · PNG/JPEG até 12 MB
+        {client ? 'Logotipo do cliente' : logo ? 'Logotipo da emissora' : 'Fotografia'} · PNG/JPEG
+        até 12 MB
         <input
           className="mt-2 block max-w-full"
           disabled={busy}

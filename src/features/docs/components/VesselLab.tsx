@@ -1,7 +1,9 @@
+import { Comparison } from './Comparison'
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
+  local,
   component,
   equipment,
   geo,
@@ -32,11 +34,16 @@ const defaults: Values = {
   [geo[4]]: '0,85',
   'E do tampo': '0,85',
   [geo[5]]: '0,50',
+  'Nominal do costado (mm)': '8',
+  'Nominal do tampo esquerdo (mm)': '8',
+  'Nominal do tampo direito (mm)': '8',
 }
 const keys = Object.keys(defaults)
 const sample = Object.fromEntries(points.map((p) => [p.id, fmt(p.reading)]))
 export function VesselLab() {
   const [f, set] = useState(defaults)
+  const [previous, prior] = useState<Values>({})
+  const [years, interval] = useState('')
   const [read, record] = useState<Values>({})
   const [active, focus] = useState('B06')
   const ref = useRef<HTMLElement>(null)
@@ -45,6 +52,7 @@ export function VesselLab() {
     keys.every((k) => Number.isFinite(n(f[k]))) &&
     [p, d, s, work, plate, el, ec, eh].every((a) => a > 0) &&
     Math.max(el, ec, eh) <= 1 &&
+    keys.slice(-3).every((k) => n(f[k]) > 0) &&
     d > 540
   const volume = Math.PI * (d / 1000) ** 2 * (1.2 / 4 + d / 1000 / 12)
   const data = {
@@ -54,6 +62,7 @@ export function VesselLab() {
     [params[vessel][1]]: f[geo[1]],
     'Volume (m³)': String(volume),
     'Classe do fluido': 'C',
+    [params[vessel][9]]: f[keys[0]],
   }
   const groups = parts.map((title, i) => {
     const subset = points.filter((a) =>
@@ -63,7 +72,14 @@ export function VesselLab() {
       ...a,
       ...point(
         data,
-        { [component]: i ? head : shell, 'ID do ponto': a.id, 'Medida (mm)': read[a.id] },
+        {
+          'Nominal (mm)': f[keys[11 + i]],
+          [component]: i ? head : shell,
+          'ID do ponto': a.id,
+          'Medida (mm)': read[a.id],
+          [local[2]]: previous[a.id],
+          [local[3]]: previous[a.id] ? years : '',
+        },
         0,
       ),
     }))
@@ -119,7 +135,7 @@ export function VesselLab() {
         <button className="p-3 underline" onClick={() => record({})}>
           Limpar leituras
         </button>
-        {plates.map((a, i) => (
+        {plates.map((a) => (
           <div className="my-4 border-t pt-4" key={a.title}>
             <h3 className="font-bold">{a.title}</h3>
             <MapDrawing
@@ -156,7 +172,43 @@ export function VesselLab() {
       </div>
       {ready && (
         <>
+          <div className="mb-4 rounded-lg bg-orange-100 p-4 print:hidden">
+            <h2 className="font-bold">3 · Diagnóstico dos três pontos críticos</h2>
+            <p>
+              Confira a margem de cada peça abaixo. Se houver campanha anterior comparável, informe
+              o intervalo e a leitura anterior do mesmo ponto para calcular a taxa. Sem margem
+              positiva, não há projeção de vida até esse limite.
+            </p>
+            <div className="my-3 grid gap-2 sm:grid-cols-2">
+              <label>
+                Intervalo em anos
+                <input
+                  className="block w-full rounded border p-2"
+                  inputMode="decimal"
+                  value={years}
+                  onChange={(e) => interval(e.target.value)}
+                />
+              </label>
+              {groups.map(({ worst }) => (
+                <label key={worst.id}>
+                  {worst.id} · anterior (mm)
+                  <input
+                    className="block w-full rounded border p-2"
+                    inputMode="decimal"
+                    value={previous[worst.id] || ''}
+                    onChange={(e) => prior({ ...previous, [worst.id]: e.target.value })}
+                  />
+                </label>
+              ))}
+            </div>
+            {groups.some(
+              (g) => previous[g.worst.id] && (!(n(years) > 0) || !(n(previous[g.worst.id]) > 0)),
+            ) && <p role="alert">Revise o intervalo e as leituras anteriores.</p>}
+          </div>
           <Button
+            disabled={groups.some(
+              (g) => previous[g.worst.id] && (!(n(years) > 0) || !(n(previous[g.worst.id]) > 0)),
+            )}
             className="print:hidden"
             onClick={async () => {
               try {
@@ -188,11 +240,21 @@ export function VesselLab() {
             </p>
             <p>{equipment(data)}</p>
             <h2>Resultado da comparação</h2>
+            {groups.map((g) => (
+              <Comparison key={g.title} title={g.title} result={g.worst} />
+            ))}
             <b>
               {blocked
                 ? 'Restrição · referência atingida ou condição excedida. Investigar antes de decidir o retorno.'
                 : 'Margens positivas no modelo de pressão interna. Verificar demais mecanismos e componentes.'}
             </b>
+            <p>
+              Pressão calculada menos PMTA de placa = {fmt(min)} − {fmt(plate)} = {fmt(min - plate)}{' '}
+              MPa.{' '}
+              {min < plate
+                ? 'A espessura útil considerada não sustenta a PMTA de placa no modelo. Rever as premissas e avaliar o conjunto.'
+                : 'O modelo local alcança o valor da placa. Confirmar todos os componentes e cargas.'}
+            </p>
             <p>
               Menor pressão teórica local das três regiões = {fmt(min)} MPa. Margem para trabalho ={' '}
               {fmt(min)} − {fmt(work)} = {fmt(min - work)} MPa. Não redefine a pressão máxima de

@@ -109,7 +109,7 @@ const options: Record<string, string[]> = {
     'Categoria IV',
     'Categoria V',
   ],
-  'Tipo do vaso': ['Horizontal', 'Vertical', 'Esférico', 'Permutador', 'Separador', 'Acumulador'],
+  'Tipo do vaso': ['Horizontal', 'Vertical', 'Outra geometria · memorial específico'],
   'Diâmetro, geometria e tampos': [
     'Cilíndrico · elipsoidal 2:1',
     'Cilíndrico · torisférico',
@@ -623,16 +623,31 @@ export function QuickTech({ f, change }: { f: Values; change: (k: string, v: str
                   change(
                     'Prontuário, desenhos e histórico',
                     documents
-                      .filter((k) => next['Doc ' + k])
-                      .map((k) => k + ' · ' + next['Doc ' + k])
+                      .filter(
+                        (k) =>
+                          next['Doc ' + k] && !(k === 'Prontuário' && next['Doc ' + k] === 'Não'),
+                      )
+                      .map((k) =>
+                        k === 'Prontuário' && next['Doc ' + k] === 'Sim'
+                          ? 'Prontuário · Sim, fornecido pelo cliente'
+                          : k + ' · ' + next['Doc ' + k],
+                      )
                       .join('\n'),
                   )
                 }}
               >
                 <option value="">Escolher…</option>
-                {['Sim', 'Não', 'Não aplicável'].map((y) => (
-                  <option key={y}>{y}</option>
-                ))}
+                {(d === 'Prontuário' ? ['Sim', 'Não'] : ['Sim', 'Não', 'Não aplicável']).map(
+                  (y) => (
+                    <option key={y} value={y}>
+                      {d === 'Prontuário'
+                        ? y === 'Sim'
+                          ? 'Sim, fornecido pelo cliente'
+                          : 'Não fornecido pelo cliente'
+                        : y}
+                    </option>
+                  ),
+                )}
               </select>
             </div>
             {(f['Doc ' + d] === 'Sim' || unpack(f.pdf).some((file) => file.title === d)) && (

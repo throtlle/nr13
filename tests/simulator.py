@@ -79,12 +79,21 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
         section.locator('select').nth(1).select_option(label='Periódica')
         section.locator('input[type=file]').last.set_input_files('public/og-image.png')
         page.locator('img[alt=Logotipo]').wait_for()
-        vals={'Leitura anterior (mm)':'6,6','Intervalo comparável (anos)':'2','Taxa histórica validada (mm/ano)':'0,25','Posição X (%)':'30','Posição Y (%)':'50','Instrumento / ID':'UT-01','ID / série':'UT-01','Medida (mm)':'6,20','Mínima de referência (mm)':'6,40','Empresa emissora':'Emissora teste','CNPJ da emissora':'11.222.333/0001-81','Cliente':'Cliente teste','CNPJ do cliente':'04.252.011/0001-10','Tag':'VP-900','Responsável técnico':'RT Exemplo','Signatários e funções':'Técnico A\nTécnico B'}
+        vals={'Ano':'2019','Código de projeto e edição':'Código de aula · edição 2019','Volume (m³)':'1','Nominal (mm)':'8','Leitura anterior (mm)':'6,6','Intervalo comparável (anos)':'2','Taxa histórica validada (mm/ano)':'0,25','Posição X (%)':'30','Posição Y (%)':'50','Instrumento / ID':'UT-01','ID / série':'UT-01','Medida (mm)':'6,20','Mínima de referência (mm)':'6,40','Empresa emissora':'Emissora teste','CNPJ da emissora':'11.222.333/0001-81','Cliente':'Cliente teste','CNPJ do cliente':'04.252.011/0001-10','Tag':'VP-900','Responsável técnico':'RT Exemplo','Signatários e funções':'Técnico A\nTécnico B'}
         for i in range(1,8):
+            if i==2:
+                section.locator('input[type=file]').last.set_input_files('public/og-image.png')
+            if i==3:
+                page.get_by_label('Disponível · Prontuário',exact=True).select_option('Não')
+                if kind=='Vaso de pressão':
+                    for name,value in [('Tampo 1','Elipsoidal 2:1'),('Tampo 2','Elipsoidal 2:1'),('Classe do fluido','C')]:
+                        page.get_by_label(name,exact=True).last.select_option(value)
             if i==4:
+                page.get_by_label('Medição de espessura realizada?',exact=True).select_option('Sim')
                 click('+ Adicionar instrumento')
             if i==5:
                 click('+ Adicionar ponto')
+                page.get_by_label('Instrumento / ID',exact=True).select_option('UT-01')
             if i==6 and kind=='Caldeira':
                 click('+ Adicionar foto')
                 section.locator('input[type=file]').last.set_input_files('public/og-image.png')

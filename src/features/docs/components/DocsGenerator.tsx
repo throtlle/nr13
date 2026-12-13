@@ -1,9 +1,11 @@
+import { Dossier } from './Dossier'
+import { Memorial } from './Comparison'
 import { Integrity } from './Integrity'
 import { valve } from '../valve'
 import { ValveCertificate } from './ValveCertificate'
 import { FileBox, listFiles, AttachmentIndex } from '../attachments'
 import { QuickTech } from './Options'
-import { PlanPicker, MapDrawing } from './Map'
+import { PlanPicker, MapDrawing, vesselViews } from './Map'
 import atlas from '../atlas.json'
 import { Analysis, books } from './Analysis'
 import { local, params, equipment } from '../engineering'
@@ -54,6 +56,17 @@ export function DocsGenerator() {
       if (f['Categoria e fundamento'] === f['Enquadramento NR-13 e justificativa'])
         field('Categoria e fundamento', '')
       field('Enquadramento NR-13 e justificativa', '')
+    }
+    if (k === 'Tipo do vaso' && v !== f[k] && lists.Pontos?.some((r) => r['Mapa de origem'])) {
+      if (
+        !confirm(
+          'Alterar a orientação desvincula os pontos do desenho. As leituras serão mantidas para revisão. Continuar?',
+        )
+      )
+        return
+      rows('Pontos', (a) =>
+        a.map((r) => ({ ...r, 'Mapa de origem': '', 'Componente e coordenadas': '' })),
+      )
     }
     field(k, v)
   }
@@ -140,7 +153,12 @@ export function DocsGenerator() {
       />
     )
   const attachments = listFiles(data)
-  const plates = atlas[books[Object.keys(models).indexOf(f.Equipamento)] as keyof typeof atlas]
+  const plates =
+    f.Equipamento === 'Vaso de pressão'
+      ? f['Tipo do vaso'] && !['Horizontal', 'Vertical'].includes(f['Tipo do vaso'])
+        ? undefined
+        : vesselViews(f)
+      : atlas[books[Object.keys(models).indexOf(f.Equipamento)] as keyof typeof atlas]
   const positions = [
     'Identificação',
     'Exame externo',
@@ -267,18 +285,75 @@ export function DocsGenerator() {
                   <Picture logo value={f.imagem} change={(v) => field('imagem', v)} />
                 </>
               )}
-              {(i === 3 || i === 4) && model && (
-                <p className="mb-5 rounded-lg bg-slate-50 p-4">
-                  Revise conforme construção e serviço • {model.at(-1)}. Defina os pontos conforme
-                  mecanismos de dano e histórico no croqui aprovado.
+              {i === 3 && model && (
+                <button
+                  className="mb-5 w-full rounded-xl bg-orange-500 p-4 text-left font-bold text-slate-950"
+                  onClick={() => go(5)}
+                >
+                  Medir espessuras e calcular →
+                  <span className="block text-sm font-normal">
+                    Abrir memorial de cálculo · {lists.Pontos?.length || 0} pontos registrados
+                  </span>
+                </button>
+              )}
+              {i === 1 && (
+                <Picture
+                  logo
+                  client
+                  value={f.logoCliente}
+                  change={(v) => field('logoCliente', v)}
+                />
+              )}
+              {i === 2 && model && (
+                <p className="mb-4 rounded-xl bg-navy p-4 text-white">
+                  Confira a placa e o projeto de {f.Equipamento} · {f.Tag}. Use o prontuário para
+                  material e condições de projeto. A PMTA de placa é o limite declarado pelo
+                  fabricante ou pela documentação atualizada.
                 </p>
               )}
-              {i === 4 && (
-                <p className="mb-4">
-                  Indique o modelo por ponto ou informe o limite de um memorial externo. Use mm, sem
-                  separador de milhar. Só compare campanhas equivalentes. Para parâmetros
-                  diferentes, separe os relatórios ou use a referência externa.
-                </p>
+              {i === 3 && (
+                <div className="my-4 rounded-xl bg-teal-50 p-4">
+                  <b>Exames e evidências</b>
+                  <p>
+                    Registre a técnica, o procedimento, as áreas examinadas e o resultado. Em
+                    Instrumentos, cadastre o número de série e anexe o certificado de calibração em
+                    PDF.
+                  </p>
+                  {positions.slice(1, 3).map((pos) => (
+                    <button
+                      key={pos}
+                      className="mr-3 mt-3 rounded border border-petrol p-2 font-semibold"
+                      onClick={() => {
+                        rows('Evidências', (a) => [
+                          ...a,
+                          { 'Posição da foto': pos, 'Ponto ou item': pos },
+                        ])
+                        go(6)
+                      }}
+                      disabled={(lists.Evidências?.length || 0) >= 20}
+                    >
+                      + Foto · {pos.split(' ou')[0]}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {i === 4 && plates && (
+                <PlanPicker
+                  allowBatch={
+                    f['Tampo 1'] === 'Elipsoidal 2:1' && f['Tampo 2'] === 'Elipsoidal 2:1'
+                  }
+                  key={f.Equipamento + f['Tipo do vaso']}
+                  plates={plates}
+                  items={lists.Pontos || []}
+                  add={(a) => rows('Pontos', (cur) => [...cur, ...a])}
+                />
+              )}
+              {i === 4 && model && (
+                <Memorial
+                  data={data}
+                  change={changeField}
+                  update={(a) => rows('Pontos', () => a)}
+                />
               )}
               {i === 5 && (
                 <p className="mb-4 text-sm">
@@ -306,19 +381,25 @@ export function DocsGenerator() {
                   o instrumento da etapa anterior.
                 </p>
               )}
-              {i === 2 && model && <QuickTech f={f} change={field} />}
-              {i === 4 && plates && (
-                <PlanPicker
-                  plates={plates}
-                  items={lists.Pontos || []}
-                  add={(a) => rows('Pontos', (cur) => [...cur, ...a])}
-                />
+              {i === 5 && (
+                <button
+                  className="mb-4 rounded-lg bg-orange-500 p-3 font-bold"
+                  onClick={() => go(4)}
+                >
+                  Voltar aos exames
+                </button>
               )}
+              {i === 2 && model && <QuickTech f={f} change={field} />}
               {i === 5 && (
                 <FileBox title="Evidências adicionais" raw={f.pdf} save={(v) => field('pdf', v)} />
               )}
               <Fields
-                keysList={guided ? required[i] : i === 0 ? ['Título', ...keys[i]] : keys[i]}
+                keysList={(guided
+                  ? required[i]
+                  : i === 0
+                    ? ['Título', ...keys[i]]
+                    : keys[i]
+                ).filter((k) => k !== 'Prontuário, desenhos e histórico')}
                 values={f}
                 change={changeField}
                 long={[3, 5, 6].includes(i)}
@@ -333,7 +414,11 @@ export function DocsGenerator() {
                         : 'Dados complementares'}
                   </summary>
                   <Fields
-                    keysList={i === 0 ? ['Título', ...extra] : extra}
+                    keysList={
+                      i === 0
+                        ? ['Título', ...extra]
+                        : extra.filter((k) => k !== 'Prontuário, desenhos e histórico')
+                    }
                     values={f}
                     change={changeField}
                   />
@@ -359,106 +444,123 @@ export function DocsGenerator() {
                   <p className="mt-3">{equipment(f)}</p>
                 </details>
               )}
-              {i === 4 && (
-                <Analysis
-                  data={data}
-                  place={(j, x, y) =>
-                    rows('Pontos', (a) =>
-                      a.map((r, k) =>
-                        j === k ? { ...r, [local[0]]: String(x), [local[1]]: String(y) } : r,
-                      ),
-                    )
-                  }
-                />
+              {i === 4 && !!lists.Pontos?.length && (
+                <details className="my-4 rounded-lg border p-4">
+                  <summary className="cursor-pointer font-bold">
+                    Mapa livre e conferência de todas as contas
+                  </summary>
+                  <Analysis
+                    data={data}
+                    place={(j, x, y) =>
+                      rows('Pontos', (a) =>
+                        a.map((r, k) =>
+                          j === k ? { ...r, [local[0]]: String(x), [local[1]]: String(y) } : r,
+                        ),
+                      )
+                    }
+                  />
+                </details>
               )}
-              {sections[i].map((k) => (
-                <div key={k} className="mt-6 border-t pt-5">
-                  <h3 className="mb-3 text-xl font-bold">{k}</h3>
-                  {(lists[k] ?? []).map((r, n) => {
-                    const change = (key: string, v: string) =>
-                      rows(k, (a) => a.map((item, j) => (j === n ? { ...item, [key]: v } : item)))
-                    return (
-                      <div className="mb-4 rounded-xl bg-slate-50 p-4" key={n}>
-                        <div className="mb-4 flex justify-between">
-                          <strong>Registro {n + 1}</strong>
-                          <button
-                            className="text-sm underline"
-                            onClick={() => {
-                              if (confirm('Excluir este registro?'))
-                                rows(k, (a) => a.filter((_, j) => j !== n))
-                            }}
-                          >
-                            Excluir
-                          </button>
-                        </div>
-                        {i === 3 && (
-                          <FileBox title={k} raw={r.pdf} save={(v) => change('pdf', v)} />
-                        )}
-                        {k === 'Evidências' && (
-                          <label className="mb-3 block text-sm">
-                            Posição da foto
-                            <select
-                              aria-label="Posição da foto"
-                              className="mt-1 block w-full rounded border p-2"
-                              value={r['Posição da foto'] || ''}
-                              onChange={(e) => change('Posição da foto', e.target.value)}
+              {sections[i]
+                .filter((k) => k !== 'Pontos' || !model)
+                .map((k) => (
+                  <div key={k} className="mt-6 border-t pt-5">
+                    <h3 className="mb-3 text-xl font-bold">{k}</h3>
+                    {(lists[k] ?? []).map((r, n) => {
+                      const change = (key: string, v: string) =>
+                        rows(k, (a) => a.map((item, j) => (j === n ? { ...item, [key]: v } : item)))
+                      return (
+                        <div className="mb-4 rounded-xl bg-slate-50 p-4" key={n}>
+                          <div className="mb-4 flex justify-between">
+                            <strong>Registro {n + 1}</strong>
+                            <button
+                              className="text-sm underline"
+                              onClick={() => {
+                                if (confirm('Excluir este registro?'))
+                                  rows(k, (a) => a.filter((_, j) => j !== n))
+                              }}
                             >
-                              <option value="">Galeria de evidências</option>
-                              {positions.map((p) => (
-                                <option key={p}>{p}</option>
-                              ))}
-                            </select>
-                          </label>
-                        )}
-                        {k === 'Evidências' && (
-                          <Picture value={r.imagem} change={(v) => change('imagem', v)} />
-                        )}
-                        <Fields
-                          asset={f.Equipamento}
-                          keysList={guided && k === 'Pontos' ? columns[k].slice(0, 7) : columns[k]}
-                          values={r}
-                          change={change}
-                        />
-                        {guided && k === 'Pontos' && (
-                          <details open className="mt-4">
-                            <summary className="mb-3 cursor-pointer font-semibold text-petrol">
-                              Calcular mínima, posicionar ou comparar histórico
-                            </summary>
-                            <Fields
-                              asset={f.Equipamento}
-                              keysList={columns[k].slice(7)}
-                              values={r}
-                              change={change}
+                              Excluir
+                            </button>
+                          </div>
+                          {i === 3 && (
+                            <FileBox
+                              title={k === 'Instrumentos' ? 'Certificado de calibração' : k}
+                              raw={r.pdf}
+                              save={(v) => change('pdf', v)}
                             />
-                          </details>
-                        )}
-                      </div>
-                    )
-                  })}
-                  <Button
-                    variant="outline"
-                    disabled={k === 'Evidências' && (lists[k]?.length ?? 0) >= 20}
-                    onClick={() => rows(k, (a) => [...a, {}])}
-                  >
-                    {guided
-                      ? '+ Adicionar ' +
-                        {
-                          Instrumentos: 'instrumento',
-                          Verificações: 'verificação',
-                          Ensaios: 'ensaio',
-                          Dispositivos: 'dispositivo',
-                          Pontos: 'ponto',
-                          Evidências: 'foto',
-                        }[k]
-                      : '+ Adicionar registro'}
-                  </Button>
-                </div>
-              ))}
+                          )}
+                          {k === 'Evidências' && (
+                            <label className="mb-3 block text-sm">
+                              Posição da foto
+                              <select
+                                aria-label="Posição da foto"
+                                className="mt-1 block w-full rounded border p-2"
+                                value={r['Posição da foto'] || ''}
+                                onChange={(e) => change('Posição da foto', e.target.value)}
+                              >
+                                <option value="">Galeria de evidências</option>
+                                {positions.map((p) => (
+                                  <option key={p}>{p}</option>
+                                ))}
+                              </select>
+                            </label>
+                          )}
+                          {k === 'Evidências' && (
+                            <Picture value={r.imagem} change={(v) => change('imagem', v)} />
+                          )}
+                          <Fields
+                            asset={f.Equipamento}
+                            keysList={
+                              guided && k === 'Pontos' ? columns[k].slice(0, 7) : columns[k]
+                            }
+                            values={r}
+                            change={change}
+                          />
+                          {guided && k === 'Pontos' && (
+                            <details open className="mt-4">
+                              <summary className="mb-3 cursor-pointer font-semibold text-petrol">
+                                Calcular mínima, posicionar ou comparar histórico
+                              </summary>
+                              <Fields
+                                asset={f.Equipamento}
+                                keysList={columns[k].slice(7)}
+                                values={r}
+                                change={change}
+                              />
+                            </details>
+                          )}
+                        </div>
+                      )
+                    })}
+                    <Button
+                      variant="outline"
+                      disabled={k === 'Evidências' && (lists[k]?.length ?? 0) >= 20}
+                      onClick={() => rows(k, (a) => [...a, {}])}
+                    >
+                      {guided
+                        ? '+ Adicionar ' +
+                          {
+                            Instrumentos: 'instrumento',
+                            Verificações: 'verificação',
+                            Ensaios: 'ensaio',
+                            Dispositivos: 'dispositivo',
+                            Pontos: 'ponto',
+                            Evidências: 'foto',
+                          }[k]
+                        : '+ Adicionar registro'}
+                    </Button>
+                  </div>
+                ))}
             </div>
           )}
           {i === 7 && (
             <>
               <div className="print:hidden">
+                {f['Doc Prontuário'] === 'Não' &&
+                  ['Vaso de pressão', 'Caldeira'].includes(f.Equipamento) && (
+                    <Dossier data={data} change={field} />
+                  )}
                 <div className="mb-5 rounded-xl bg-slate-50 p-4 text-sm">
                   <p className="font-bold text-navy">
                     {missing
@@ -560,20 +662,46 @@ export function DocsGenerator() {
                   .filter(Boolean)
                   .join('   /   ')}
               >
-                {f.imagem && <img src={f.imagem} alt="Logo" className="mb-5 max-h-20 max-w-48" />}
-                <strong>{f['Empresa emissora']}</strong>
-                <h1>{name}</h1>
-                <p>
-                  {f.Equipamento} · {f.Tag} {f.Revisão && '· Rev. ' + f.Revisão}
-                </p>
-                <b>{ready ? 'PARA ASSINATURA DO PLH' : 'MINUTA • SUJEITA À REVISÃO DO PLH'}</b>
+                <div
+                  data-cover
+                  className="mb-6 rounded-xl border-t-8 border-petrol bg-slate-50 p-6"
+                  style={{ breakAfter: 'page' }}
+                >
+                  <div className="flex flex-wrap justify-between gap-4">
+                    {f.logoCliente && (
+                      <img src={f.logoCliente} alt="Logo" className="mb-5 max-h-20 max-w-48" />
+                    )}
+                    {f.imagem && (
+                      <img src={f.imagem} alt="Logo" className="mb-5 max-h-20 max-w-48" />
+                    )}
+                  </div>
+                  <strong>{f['Empresa emissora']}</strong>
+                  <h1>{name}</h1>
+                  <p>
+                    {f.Equipamento} · {f.Tag} {f.Revisão && '· Rev. ' + f.Revisão}
+                  </p>
+                  <b>{ready ? 'PARA ASSINATURA DO PLH' : 'MINUTA • SUJEITA À REVISÃO DO PLH'}</b>
+                  <h2>{f.Cliente}</h2>
+                  <p>
+                    {f['Unidade e endereço']} · {f['Localização na planta']}
+                  </p>
+                  <p>
+                    {f['Tipo de inspeção']} · Nº {f['Nº do relatório']} ·{' '}
+                    {f['Data de emissão']?.split('-').reverse().join('/')}
+                  </p>
+                  <h3>{f['Responsável técnico']}</h3>
+                  <p>
+                    {f['Título e registro profissional / UF']} · ART{' '}
+                    {f['ART / documento de responsabilidade']}
+                  </p>
+                </div>
                 {reference && <p>Referência documental · NR-13, item {reference}</p>}
-                {lists.Pontos?.length > 0 && <Analysis data={data} compact={!appendix} />}
+
                 {keys.slice(0, 7).map(
                   (list, j) =>
                     (list.some((k) => f[k]?.trim()) ||
                       (j === 3 && integrityFields.some((k) => f[k])) ||
-                      (j === 4 && lists.Pontos?.some((r) => r['Mapa de origem'])) ||
+                      (j === 4 && !!lists.Pontos?.length) ||
                       lists.Evidências?.some((r) =>
                         [...list, DOCS_STEPS[j].short].includes(r['Posição da foto']),
                       ) ||
@@ -582,6 +710,9 @@ export function DocsGenerator() {
                       <div key={j}>
                         <h2>{DOCS_STEPS[j].short}</h2>
                         {photos(DOCS_STEPS[j].short)}
+                        {j === 4 && !!lists.Pontos?.length && (
+                          <Analysis data={data} compact={!appendix} />
+                        )}
                         {j === 3 &&
                           integrityFields
                             .filter((k) => f[k])
@@ -604,7 +735,7 @@ export function DocsGenerator() {
                                           (r) =>
                                             r['Mapa de origem'] === plate.title &&
                                             r['ID do ponto'] === p.id &&
-                                            r['Componente e coordenadas'] === p.where,
+                                            Number(r['Medida (mm)']?.replace(',', '.')) > 0,
                                         ),
                                       ),
                                     }}
@@ -625,7 +756,18 @@ export function DocsGenerator() {
                           <div key={k}>
                             {f[k]?.trim() && (
                               <p>
-                                <strong>{k}</strong> —{' '}
+                                <strong>
+                                  {k === 'Tampo 1'
+                                    ? f['Tipo do vaso'] === 'Vertical'
+                                      ? 'Tampo superior'
+                                      : 'Tampo esquerdo'
+                                    : k === 'Tampo 2'
+                                      ? f['Tipo do vaso'] === 'Vertical'
+                                        ? 'Tampo inferior'
+                                        : 'Tampo direito'
+                                      : k}
+                                </strong>{' '}
+                                —{' '}
                                 {['Início', 'Fim', 'Data de emissão'].includes(k)
                                   ? f[k].split('-').reverse().join('/')
                                   : f[k]}

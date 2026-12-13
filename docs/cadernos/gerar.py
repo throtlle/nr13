@@ -80,7 +80,10 @@ def render(k,slug):
     return wrap(k,name,pages)
 
 def wrap(k,name,pages):
-    return '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>'+name+' • procedimentos e cálculos</title><style>'+ (ROOT/'print.css').read_text().replace('ACCENT', COLORS[k]).replace('BRIGHT', LIGHT[k])+'</style>'+''.join(pages).replace('TOTAL</span>',str(len(pages))+'</span>')+'</html>'
+    from introducao import opening
+    intro=sheet(name,0,"Aula de abertura",*opening(k)).replace("00 &nbsp; / &nbsp; TOTAL","Abertura").replace("• &nbsp; 00","• &nbsp; Introdução")
+    pages.insert(1,intro)
+    return '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>'+name+' • procedimentos e cálculos</title><style>'+ (ROOT/'print.css').read_text().replace('ACCENT', COLORS[k]).replace('BRIGHT', LIGHT[k])+'</style>'+''.join(pages).replace('TOTAL</span>',str(len(pages)-1)+'</span>')+'</html>'
 if __name__=='__main__':
     with sync_playwright() as p:
         b=p.chromium.launch(executable_path='/usr/bin/chromium')
