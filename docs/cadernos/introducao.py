@@ -1,4 +1,4 @@
-from arte import drawing
+from atlas import diagram,build
 from oficina import part, box, table
 from valvulas import bench
 
@@ -6,7 +6,7 @@ lessons=[
 ('O que contém a pressão?',
 'O reservatório de ar recebe gás comprimido. A parede cilíndrica é o costado. As extremidades que fecham o volume são os tampos. Bocais ligam o vaso à instalação. Cada geometria distribui os esforços de maneira diferente.',
 'Identifique fabricante, número, ano, pressão máxima de trabalho admissível (PMTA), código e edição. Confira o volume e o fluido no prontuário. Verifique o enquadramento e as exclusões antes de classificar.',
-'Condensado junto ao dreno pode favorecer perda localizada. Registre a posição inferior, os dois tampos e os limites da região acessível. Para repetir a leitura, use uma referência fixa e a mesma direção de observação.',
+'Condensado junto ao dreno pode favorecer perda localizada. TE é o tampo esquerdo e TD o direito. Marque os dois polos, os setores e as transições. A malha completa está nas fichas 08 a 08D. Para repetir a leitura, use uma referência fixa e a mesma direção de observação.',
 'O desenho indica 8 mm e o ultrassom indica 7 mm. Há 1 mm de diferença. Já é possível concluir que o vaso perdeu 1 mm por corrosão?',
 'Não. A nominal é uma dimensão de projeto. Para estimar a taxa, procure uma leitura anterior comparável. Para avaliar a margem, localize a mínima do componente nas condições analisadas.',
 '13.5.1.3 a 13.5.1.6 e 13.5.4.11'),
@@ -40,4 +40,5 @@ lessons=[
 '13.4.4.7 a 13.4.4.9 e 13.5.4.9')]
 def opening(k):
     title,base,read,why,q,a,ref=lessons[k]
-    return title,part('01 · Entenda o equipamento',base)+(drawing(k) if k<4 else bench())+part('02 · O que conferir primeiro',read)+part('03 · Do mecanismo ao registro',why)+box('Pense antes de calcular',q)+part('Resposta comentada',a),'NR-13 fornecida, redação de 2022 retificada · 13.2 e '+ref+'. Conceitos físicos e exemplo de aula do autor.'
+    art=diagram(list(build().values())[k][1 if k==0 else 0]) if k<4 else bench()
+    return title,part('01 · Entenda o equipamento',base)+'<div class="focus">'+art+'</div>'+part('02 · O que conferir primeiro',read)+part('03 · Do mecanismo ao registro',why)+box('Pense antes de calcular',q)+part('Resposta comentada',a),'NR-13 fornecida, redação de 2022 retificada · 13.2 e '+ref+'. Conceitos físicos e exemplo de aula do autor.'

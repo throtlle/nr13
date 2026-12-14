@@ -92,5 +92,8 @@ export function useReport(initial?: string) {
       rows: {},
     }))
   }
-  return { data, field, rows, save, open, resetType }
+  function startFromTemplate(fields: Values) {
+    set({ fields, rows: {} })
+  }
+  return { data, field, rows, save, open, resetType, startFromTemplate }
 }

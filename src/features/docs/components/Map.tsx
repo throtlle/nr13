@@ -136,6 +136,27 @@ export function PlanPicker({
           </button>
         </div>
       )}
+      {plates[0].title === atlas.vasos[0].title && (
+        <div className="mt-3 rounded-lg bg-slate-50 p-3 text-sm">
+          <strong>Confira o costado e os dois tampos</strong>
+          <p>
+            Abra cada vista e marque os locais medidos. Informe as distâncias reais e o raio de cada
+            faixa no plano de medição. Registre qualquer região inacessível.
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {['Costado', 'Os dois tampos'].map((name, j) => (
+              <button
+                key={name}
+                aria-pressed={index === j}
+                onClick={() => set(j)}
+                className="rounded-lg border bg-white px-3 py-2 font-semibold aria-pressed:bg-petrol aria-pressed:text-white"
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <select
         className="my-3 w-full rounded border p-2"
         aria-label="Mapa de referência"
@@ -240,7 +261,13 @@ export function vesselViews(f: Values): Plate[] {
       more: 'Defina o sentido de 12 h por uma referência fixa e registre as distâncias reais. Os círculos são vistas de frente.',
       points: plate.points.map((p, i) => {
         if (j)
-          return { ...p, where: p.where.replace('esquerdo', ends[0]).replace('direito', ends[1]) }
+          return {
+            ...p,
+            where: p.where
+              .replace(' · r projetado 270 mm', '')
+              .replace('esquerdo', ends[0])
+              .replace('direito', ends[1]),
+          }
         const [cx, cy] = spots[Math.floor(i / 4)]
         return {
           ...p,

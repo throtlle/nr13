@@ -299,3 +299,8 @@ figure svg {
 #p72 .grid th {
   width: auto;
 }
+.paired svg { height: 262px; margin: 2px auto; }
+#p10A td, #p08D td, #p16A td { height: 2.1em; padding: .32em .66em; }
+#p16A td { height: 2.45em; }
+#p10A th, #p16A th { padding: .4em .65em; }
+#p08D svg { max-height: 265px; }

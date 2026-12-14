@@ -28,11 +28,13 @@ export function ValveCertificate({
   data,
   field,
   files,
+  templates,
   leave,
 }: {
   data: Report
   field: (k: string, v: string) => void
   files: (company: boolean) => ReactNode
+  templates: ReactNode
   leave: () => void
 }) {
   const [i, set] = useState(0)
@@ -127,6 +129,7 @@ export function ValveCertificate({
           <p className="my-2 text-sm">
             Registro local de calibração e verificação em bancada. Sem declaração de acreditação.
           </p>
+          {templates}
           <details>
             <summary className="cursor-pointer text-petrol">Abrir ou salvar rascunho</summary>
             {files(false)}

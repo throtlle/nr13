@@ -41,7 +41,7 @@ def render(k,slug):
         pages.append(sheet(name,no,ch,title,body,source))
     pages.append(cover(k,name,tag))
     page('Guia do aluno &nbsp; / &nbsp; Sumário','Da inspeção ao relatório',
-        box('Comece pela oficina de '+tag.split(' •')[0],'Leia as duas próximas páginas e acompanhe a mesma inspeção nas páginas 5–18. Imprima a ficha da p. 16. Depois, use os capítulos por tema para treinar em situações diferentes.')+
+        box('Comece pela oficina de '+tag.split(' •')[0],'Os códigos no alto das folhas orientam a leitura. F1–F3 apresentam os fundamentos. Siga as páginas 5–18 e as fichas extras após os mapas e boletins. Imprima as fichas da página 16.')+
         table([link(3,4,'Fontes e enquadramento na NR-13'),link(5,8,'Planejamento, segurança e mapa dos pontos'),link(9,13,'Ultrassom, limite, taxa e perfil de perda'),link(14,18,'Devolução, minuta, ficha, prova e fontes'),link(19,26,'Inspeção por região e por função'),link(27,36,'Dez cálculos específicos do equipamento'),link(37,46,'Instrumentos e ensaios não destrutivos (END)'),link(47,54,'Metrologia e interpretação dos dados'),link(55,62,'Oito estudos de caso comentados'),link(63,64,'Relatório e referências'),link(65,73,'Três simulados • mapas completos e decisões'),link(74,75,'ASME I, II, VIII e NR-13 • seleção e materiais'),link(76,84 if k in (0,1) else 82,'25 anos, ensaios e vida remanescente'),*([link(85,90,'VP-34 • contas do costado e dos dois tampos')] if k==0 else [])])+
         part('Encontre uma conta','<div class="index">'+''.join(f'<a href="#p{27+i}">{27+i} &nbsp;{r[0]}</a>' for i,r in enumerate(math))+'</div>'),
         'Clique nos temas para navegar. As contas a partir da p. 27 são independentes. Preserve as casas decimais no cálculo e documente o arredondamento final.')
@@ -81,9 +81,29 @@ def render(k,slug):
 
 def wrap(k,name,pages):
     from introducao import opening
-    intro=sheet(name,0,"Aula de abertura",*opening(k)).replace("00 &nbsp; / &nbsp; TOTAL","Abertura").replace("• &nbsp; 00","• &nbsp; Introdução")
-    pages.insert(1,intro)
-    return '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>'+name+' • procedimentos e cálculos</title><style>'+ (ROOT/'print.css').read_text().replace('ACCENT', COLORS[k]).replace('BRIGHT', LIGHT[k])+'</style>'+''.join(pages).replace('TOTAL</span>',str(len(pages)-1)+'</span>')+'</html>'
+    from fundamentos import first_pages
+    from cobertura import expansion, results, worksheet, vertical, certificate
+    def insert(code,ch,content):
+        return (sheet(name,0,ch,*content)
+                .replace('id="p0"',f'id="p{code}"')
+                .replace("00 &nbsp; / &nbsp; TOTAL",code)
+                .replace("• &nbsp; 00","• &nbsp; "+code))
+    sequence=[]
+    for i,original in enumerate(pages,1):
+        sequence.append(original)
+        if i==1:
+            for j,content in enumerate([*first_pages(k),opening(k)],1):
+                sequence.append(insert('F'+str(j),'Fundamentos &nbsp; / &nbsp; aula '+str(j)+' de 3',content))
+        if k==4:
+            if i==25:sequence.append(insert('25A','Certificado &nbsp; / &nbsp; Exemplo resolvido',certificate()))
+            continue
+        sheets=expansion(k) if i==8 else results(k) if i==10 else worksheet() if i==16 and k==0 else []
+        for code,title,body in sheets:
+            sequence.append(insert(code,'Oficina &nbsp; / &nbsp; '+code,(title,body,'Exercício autoral com dados simulados. NR-13 de 2022 retificada, '+['13.5.4.11','13.4.4.12','13.6.2.5','13.7.3.4'][k]+' para o relatório. A norma não define esta malha nem estes limites. Confirme o procedimento aplicável.')))
+        if i==8 and k==0:sequence.append(insert('08E','Oficina &nbsp; / &nbsp; 08E',vertical()))
+    import re
+    pages=[re.sub(r'<span>[^<]*</span></footer>',f'<span>PDF &nbsp; {n} / {len(sequence)}</span></footer>',s) for n,s in enumerate(sequence,1)]
+    return '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>'+name+' • procedimentos e cálculos</title><style>'+ (ROOT/'print.css').read_text().replace('ACCENT', COLORS[k]).replace('BRIGHT', LIGHT[k])+'</style>'+''.join(pages)+'</html>'
 if __name__=='__main__':
     with sync_playwright() as p:
         b=p.chromium.launch(executable_path='/usr/bin/chromium')
