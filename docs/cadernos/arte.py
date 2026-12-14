@@ -20,7 +20,7 @@ def cover(k, name, tag):
     <h1>{title}</h1><div class="subtitle">{tag.split(' • ')[1].capitalize()}</div>
     <img class="robot" src="{brand('mascote-robo')}">
     <div class="foot"><strong>Caderno do aluno</strong><br>{'Inspeção · Metrologia · Vedação · Certificado' if k==4 else 'Inspeção · Medição de espessura · Cálculo · Relatório'}
-    <small>NR-13 &nbsp; / &nbsp; EDIÇÃO 03 &nbsp; &nbsp; &nbsp; ESTUDO SUPERVISIONADO &nbsp; • &nbsp; REVISÃO TÉCNICA PENDENTE</small></div>
+    <small>NR-13 &nbsp; / &nbsp; EDIÇÃO 04 &nbsp; &nbsp; &nbsp; ESTUDO SUPERVISIONADO &nbsp; • &nbsp; REVISÃO TÉCNICA PENDENTE</small></div>
     </section>'''
 
 

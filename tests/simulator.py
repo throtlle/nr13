@@ -35,7 +35,8 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), page.url
     page.get_by_text('Simulador de inspeção',exact=True).wait_for()
     page.screenshot(path=out/'plataforma.png')
-    assert 'V-101' in download('Apostila em PDF')
+    book=download('Apostila em PDF Edição 04')
+    assert all(word in book for word in ['V-101','Onde medir em cada tampo?', 'Ficha dos dois tampos','Confira as 34 leituras em mm'])
     for i,(tag,_,item) in enumerate(cases+[('VS',0,'13.3.6')]):
         page.set_viewport_size(dict(width=375 if i in (1,4) else 1360,height=900))
         for idx in range(3):

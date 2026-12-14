@@ -154,8 +154,8 @@ export default function Docs() {
               O relatório é processado no seu navegador.
             </h2>
             <p className="mt-3 max-w-3xl leading-7 text-cyan-50">
-              Os dados da inspeção ficam temporariamente em memória e descartados ao encerrar a
-              sessão. Um rascunho local só será criado por ação explícita do usuário.
+              Baixe um rascunho para retomar a inspeção. Para repetir dados em novas fichas, escolha
+              os campos em Meus modelos e salve neste navegador.
             </p>
           </div>
           <LockKeyhole className="hidden size-10 text-orange-200 lg:block" />
@@ -226,8 +226,8 @@ export default function Docs() {
               <Check className="mt-1 size-5 shrink-0 text-petrol" />
               <p className="leading-7 text-graphite">
                 Você pode gerar relatórios sem usuário ou senha. Os dados da inspeção ficam na
-                memória do navegador. Baixe o rascunho antes de sair. Os cálculos e o parecer
-                precisam de revisão profissional.
+                memória do navegador. Só os modelos salvos por você persistem no site. Baixe o
+                rascunho antes de sair. Os cálculos e o parecer precisam de revisão profissional.
               </p>
             </div>
           </div>

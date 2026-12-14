@@ -132,7 +132,7 @@ export function DocsHeader({
             className="mt-2 h-2 bg-white/15"
           />
           <p className="mt-2 text-xs text-slate-400">
-            Os dados ficam apenas em memória e são descartados ao encerrar.
+            Baixe o rascunho antes de sair. Os modelos salvos ficam neste navegador.
           </p>
         </div>
       </div>

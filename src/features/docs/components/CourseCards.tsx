@@ -49,6 +49,7 @@ export function CourseCards({ category }: { category?: string }) {
             <details className="border-t px-5 py-3 text-sm">
               <summary className="cursor-pointer font-semibold text-petrol">Plano do curso</summary>
               <ol className="mt-2 list-decimal space-y-2 pl-4">
+                <li>Fundamentos · finalidade, componentes e tipos</li>
                 {(s.slug === 'valvulas'
                   ? [
                       'Identificação e bancada',
@@ -57,7 +58,9 @@ export function CourseCards({ category }: { category?: string }) {
                     ]
                   : [
                       'Planejamento e inspeção visual',
-                      'Pontos, medições e cálculos',
+                      s.slug === 'vasos'
+                        ? 'Costado e dois tampos · 34 leituras de exemplo'
+                        : 'Pontos, medições e cálculos',
                       'Parecer e fechamento',
                     ]
                 ).map((t) => (
@@ -71,11 +74,11 @@ export function CourseCards({ category }: { category?: string }) {
             </details>
             <a
               className="flex items-center gap-2 border-t px-5 py-3 text-sm text-slate-600 hover:underline"
-              href={'/caderno-' + s.slug + '.pdf'}
+              href={'/caderno-' + s.slug + '.pdf?ed=04'}
               download
             >
               <Download size={15} />
-              Apostila em PDF
+              Apostila em PDF <span className="ml-auto text-xs">Edição 04</span>
             </a>
           </article>
         ))}

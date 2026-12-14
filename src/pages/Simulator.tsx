@@ -389,7 +389,7 @@ function Exercise({
               <a
                 download
                 className="underline"
-                href={'/caderno-' + (s?.slug || 'valvulas') + '.pdf'}
+                href={'/caderno-' + (s?.slug || 'valvulas') + '.pdf?ed=04'}
               >
                 Apostila · caso a partir da página {(s ? 65 : 41) + 3 * index}
               </a>

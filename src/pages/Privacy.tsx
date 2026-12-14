@@ -103,11 +103,11 @@ export default function Privacy() {
                 Nenhum dado industrial armazenado em nuvem
               </h3>
               <p className="mt-3 leading-7 text-muted-foreground">
-                O produto será desenvolvido para processar informações de inspeção localmente no
-                navegador. Dados de equipamentos, medições, fotos e conteúdo de laudos permanecerão
-                temporariamente na memória do dispositivo e serão descartados ao encerrar a sessão.
-                O salvamento de um rascunho local dependerá de ação explícita do usuário, como
-                baixar um arquivo para o próprio dispositivo.
+                O gerador processa o relatório no navegador. Salvar um rascunho em arquivo ou criar
+                um modelo exige uma ação sua. Em Meus modelos, o nome e os campos escolhidos ficam
+                sem senha no armazenamento local deste navegador e site. Outras pessoas com o mesmo
+                perfil do navegador podem acessá-los. Use Excluir modelo ou limpe os dados do site
+                para removê-los.
               </p>
             </div>
             <p>

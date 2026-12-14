@@ -1,3 +1,4 @@
+import { ReportTemplates } from './ReportTemplates'
 import {
   working,
   pressureComparison,
@@ -36,7 +37,7 @@ const title = 'Relatório de inspeção'
 export function DocsGenerator() {
   const [search] = useSearchParams()
   const [password, setPassword] = useState('')
-  const { data, field, rows, save, open, resetType } = useReport(
+  const { data, field, rows, save, open, resetType, startFromTemplate } = useReport(
     search.get('equipamento') === 'valvula' ? valve : undefined,
   )
   const { fields: f, rows: lists } = data
@@ -158,9 +159,26 @@ export function DocsGenerator() {
       </div>
     )
   }
+  const [revision, restart] = useState(0)
+  const templates = (
+    <ReportTemplates
+      key={revision + '-' + f.Equipamento}
+      fields={f}
+      apply={(fields) => {
+        setApproved(null)
+        setPassword('')
+        setAppendix(true)
+        startFromTemplate(fields)
+        restart((v) => v + 1)
+        go(1)
+      }}
+    />
+  )
   if (f.Equipamento === valve)
     return (
       <ValveCertificate
+        key={revision}
+        templates={templates}
         data={data}
         field={field}
         files={files}
@@ -269,6 +287,7 @@ export function DocsGenerator() {
               ))}
             </div>
           )}
+          {templates}
           <details className="mt-3 text-sm">
             <summary className="cursor-pointer font-semibold text-petrol">
               Salvar ou abrir arquivo local
@@ -936,7 +955,7 @@ export function DocsGenerator() {
               <a
                 className="mt-2 block underline"
                 key={slug}
-                href={'/caderno-' + slug + '.pdf'}
+                href={'/caderno-' + slug + '.pdf?ed=04'}
                 download
               >
                 {Object.keys(models)[j]}

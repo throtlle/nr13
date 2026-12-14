@@ -26,6 +26,7 @@ def table(rows):
 
 
 def oficina(k, tag, nr, page, math):
+    from cobertura import first_map
     d = TURMAS[k]
     plate=list(build().values())[k][0]
     codes=['A03 B06 C12 D03','A12 B06 C12 D06','A12 B06 C03 D06','A1 B1 C1 D1'][k].split()
@@ -64,10 +65,10 @@ def oficina(k, tag, nr, page, math):
         part('Feche o percurso','No desenho, marque cada área como examinada, parcialmente examinada ou inacessível. Identifique método, condições de observação e limites. Confira o roteiro por componente nas páginas 19–26.'),
         norm+' &nbsp; Sequência autoral. Para ensaio visual formal, verificar ASME V Art. 9 se invocado e o código de aceitação.')
     aula('Onde medir a espessura?',
-        diagram(plate,codes)+part('Como ler o croqui',plate['origin']+(' Para os dois tampos, veja pp. 68–70 e 87–90.' if k==0 else ''))+
+        first_map(codes) if k==0 else diagram(plate,codes)+part('Como ler o croqui',plate['origin'])+
         grid(['Ponto','Coordenada em mm','Por que aqui?'],[[i,*r] for i,r in zip(codes,entries)])+
         part('Como ampliar o mapa',d['expand'])+
-        box('Teste de repetibilidade',f'Entregue o desenho a um colega. Se ele não reencontrar {codes[1]} sem ajuda, adicione medidas, referência permanente e foto. Em laranja, recorte para as contas. Veja todos os pontos nas pp. 65–73.'),
+        box('Teste de repetibilidade',f'Entregue o desenho a um colega. Se ele não reencontrar {codes[1]} sem ajuda, adicione medidas, referência permanente e foto. Complete o percurso nas fichas 08A e 08B. Veja os boletins nas pp. 65–73.'),
         'Croqui autoral sem escala. As coordenadas prevalecem sobre a projeção. '+norm)
     aula('Do eco à leitura confiável',
         echo()+
@@ -77,6 +78,7 @@ def oficina(k, tag, nr, page, math):
         box('Quando recusar o número','Se o eco mudar de ordem, o acoplamento falhar ou a tinta interferir sem compensação validada, marque a leitura como inválida. Registre a causa e solicite técnica adequada. Repita a verificação no final e após alterações do conjunto.'),
         end)
     aula('Confira o boletim de medição',
+        (part('Amostra do costado','Compare aqui quatro posições. Continue nas fichas 10A e 10B com os 16 pontos do costado e os 18 dos dois tampos.') if k==0 else '')+
         part('Duas campanhas no mesmo lugar',f'14/05/2024 e 14/05/2026. O exercício assume referências, técnica e condições comparáveis. Confira os valores brutos de {codes[1]}. A regra desta aula usa a menor leitura válida de cada posição.')+
         grid(['Local','2024 · mm','2026 · mm','Perda · mm'],[[a,fmt(t+dif),fmt(t),fmt(dif)] for a,t,dif in zip(codes,v,changes)])+
         box(f'{codes[1]} &nbsp; / &nbsp; sinal estável nas três aquisições',' &nbsp; · &nbsp; '.join(fmt(x)+' mm' for x in [b+.02,b,b+.01])+'. A amplitude é 0,02 mm. Conserve os três registros e use '+fmt(b)+' mm pela convenção do exercício.')+
@@ -118,13 +120,13 @@ def oficina(k, tag, nr, page, math):
         box('Decisão nesta aula','O desvio do perfil e a segunda ocorrência permanecem abertos. Comunique imediatamente as restrições a operação e ao responsável. A turma não autoriza o retorno ao serviço.'),
         'NR-13 • 13.3.4 a 13.3.7, pp. 3–5. '+norm)
     aula('Escreva uma minuta verificável',
-        table([('OS-024 · Rev. 0',tag+' · inspeção periódica simulada, de 14 a 15/05/2026. Relatório em elaboração.'),('Identificação e anexos',d['detail']),('Atividades','Roteiro visual, fotos F01–F03 e ultrassom UT-02. Verificações BL-7. Cobertura limitada ao mapa da aula. Sem reparo ou teste de pressão neste recorte.'),('Achado A-01',f'{codes[1]} em {entries[1][0]}. A +10 mm, mínimo de {fmt(low)} mm contra referência fictícia de {fmt(ref)} mm. Ver perfil da p. 13. Não há série histórica nesse deslocamento.'),('Ação A-01','Equipe de ensaio deve confirmar o mínimo e delimitar a perda antes da decisão de retorno. Anexar mapa ampliado, sinais e avaliação do responsável técnico.'),('Ação A-02',d['stop']),('Parecer e data','Pendentes de avaliação técnica e encerramento documentado. Não emitir como relatório final. Conferir todas as alíneas e assinaturas na p. 63.')])+
+        table([('OS-024 · Rev. 0',tag+' · inspeção periódica simulada, de 14 a 15/05/2026. Relatório em elaboração.'),('Identificação e anexos',d['detail']),('Atividades','Roteiro visual, fotos F01–F03 e ultrassom UT-02. Verificações BL-7. Cobertura limitada ao mapa da aula. Sem reparo ou teste de pressão neste recorte.'),('Achado A-01',f'{codes[1]} em {entries[1][0]}. A +10 mm, mínimo de {fmt(low)} mm contra referência fictícia de {fmt(ref)} mm. Ver perfil da p. 13. Não há série histórica nesse deslocamento.'),('Ação A-01','Equipe de ensaio deve confirmar o mínimo e delimitar a perda antes da decisão de retorno. Anexar mapa ampliado, sinais e avaliação do responsável técnico.'),('Ação A-02',d['stop']),*([('Achado A-03 · tampos','TEC 6,08 mm. TD06 5,90 mm. Perfil vizinho do tampo direito 5,40 mm, abaixo da referência de 5,60 mm. Confirmar e delimitar antes do retorno. Fichas 10A e 10B.')] if k==0 else []),('Parecer e data','Pendentes de avaliação técnica e encerramento documentado. Não emitir como relatório final. Conferir todas as alíneas e assinaturas na p. 63.')])+
         part('Como encerrar uma pendência','Registre o responsável nominal e o prazo acordado. Vincule o documento que comprova a solução e o aceite do revisor. Mantenha o histórico das versões.')+
         box('Registro imediato', 'Aplique o fluxo de comunicação e registro do sistema de tubulações. A lista de 13.3.8.1 não inclui tubulação.' if k==2 else 'Imediatamente após a inspeção, anote a condição operacional e de segurança no registro de segurança. Não aguarde a emissão do relatório.'),
         'NR-13 • '+nr+' • PDF, pp. '+d['pages']+'. Itens resumidos. Consulte integralmente o texto aplicável e 13.3.8 a 13.3.8.2.')
     aula('Ficha para a prática em dupla',
         '<p>Aluno __________________________________ &nbsp; Data ____ / ____ / ______<br>Ativo ___________________ &nbsp; Desenho e revisão ________________________</p>'+
-        diagram(plate,codes)+
+        ('<b>Costado · preencha também os dois tampos na ficha 16A.</b>' if k==0 else '')+diagram(plate,codes)+
         grid(['Ponto','Coordenada','Anterior','Atual','Foto / sinal'],[[i,'','','',''] for i in codes])+
         f'<div class="lines">Instrumento, sonda, bloco, unidades e verificação antes e depois<br>Área não coberta e motivo<br>Fonte do limite e condições de aplicação<br>Perda em {codes[1]}, taxa e unidade<br>Posição do novo mínimo e ação imediata<br>Responsável, prazo e evidência para fechar a ação</div>',
         'Folha de exercício para impressão. Não usar como boletim oficial. Reproduza os dados das páginas 8–13 e peça ao colega que confira a localização.')
@@ -132,7 +134,7 @@ def oficina(k, tag, nr, page, math):
         part('Prova prática &nbsp; / &nbsp; 10 pontos','Cubra a parte inferior da folha. Resolva os cinco itens sem consultar o gabarito. Cada um vale dois pontos, um pela decisão e outro pela justificativa.')+
         table([('01 · Croqui',f'Descreva como um colega voltará ao ponto {codes[1]}.'),('02 · Verificação','No bloco de 3,00 mm a indicação final foi 3,09 mm. O que fazer com a campanha?'),('03 · Conta',f'Se a perda em {codes[1]} fosse a mesma em quatro anos, qual seria a taxa?'),('04 · Perfil',f'Qual valor muda a decisão em {codes[1]} e por que a série antiga não serve a ele?'),('05 · Aplicação',d['trap'])])+
         '<hr><label>Gabarito comentado</label>'+
-        part('01 &nbsp; '+entries[1][0],plate['origin']+(' Para os dois tampos, veja pp. 68–70 e 87–90.' if k==0 else ''))+
+        part('01 &nbsp; '+entries[1][0],plate['origin']+(' Complete os dois tampos nas fichas 08B, 10A e 16A.' if k==0 else ''))+
         part('02 &nbsp; Segregue os resultados','3,09 − 3,00 = +0,09 mm, acima do limite simulado de 0,05 mm. Investigue desde a última verificação aceita e defina repetições.')+
         part('03 e 04 &nbsp; Tempo e posição',fmt(loss)+' ÷ 4 = '+str(round(loss/4,3)).replace('.',',')+' mm/ano. O valor de '+fmt(low)+' mm a +10 mm está abaixo da referência e pertence a outra coordenada.')+
         part('05 &nbsp; Limite do método',d['answer']),
@@ -144,4 +146,4 @@ def oficina(k, tag, nr, page, math):
         part('Avaliação em serviço',d['service'])+
         part('Exames e critérios','ASME BPVC V, artigos 9 e 10, para visual e estanqueidade quando invocados. Para espessura por contato, consulte ASTM E797/E797M. Localize separadamente a regra que aceita ou recusa cada resultado.')+
         box('O que foi criado para a aula','Roteiro, posições, números, tolerâncias, ilustrações e respostas são autorais. Os textos integrais ASME e API não foram verificados. Para validar cada folha, anote edição, parágrafo, domínio de uso, divergência, revisor e data. Consulte também a p. 64.'),
-        'Controle de fontes • edição 03. A sequência da oficina é uma proposta pedagógica e depende de procedimento e análise de risco específicos para uso em campo.')
+        'Controle de fontes • edição 04. A sequência da oficina é uma proposta pedagógica e depende de procedimento e análise de risco específicos para uso em campo.')
