@@ -1,3 +1,4 @@
+import { reportCover } from './reportCover'
 import { jsPDF } from 'jspdf'
 import { embedFiles, type FileNote } from './attachments'
 import { blocks } from './output'
@@ -37,7 +38,10 @@ export async function pdf(
     y = 31
   }
   const cover = root.querySelector<HTMLElement>('[data-cover]')
-  if (cover) {
+  if (cover?.hasAttribute('data-inspection')) {
+    await reportCover(doc, cover)
+    doc.addPage()
+  } else if (cover) {
     doc.setFillColor('#09293F').rect(0, 69, 210, 122, 'F')
     doc.setFillColor('#FD7617').rect(17, 83, 27, 2, 'F')
     const logos = cover.querySelectorAll('img')

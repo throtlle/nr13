@@ -1,3 +1,4 @@
+import { dates, photo, validity } from '../inspection'
 import { component, methods } from '../engineering'
 import { useId, useState } from 'react'
 import { toast } from 'sonner'
@@ -65,7 +66,7 @@ export function Fields({
           value: values[k] ?? '',
           onChange: (e: { target: { value: string } }) => change(k, e.target.value),
         }
-        const dateField = ['Início', 'Fim', 'Data de emissão'].includes(k)
+        const dateField = dates.includes(k)
         const multiline = !dateField && (long || k.length > 32)
         return (
           <div
@@ -77,6 +78,10 @@ export function Fields({
             <label htmlFor={props.id} className="block mt-1">
               {(
                 {
+                  Início: 'Data de início da inspeção',
+                  Fim: 'Data de término da inspeção',
+                  [validity]: 'Validade do parecer até · se aplicável',
+                  'Localização na planta': 'Localização na planta · escolha ou digite abaixo',
                   'Tampo 1':
                     values['Tipo do vaso'] === 'Vertical' ? 'Tampo superior' : 'Tampo esquerdo',
                   'Tampo 2':
@@ -103,7 +108,16 @@ export function Fields({
             ) : multiline ? (
               <textarea rows={2} {...props} />
             ) : (
-              <input {...props} autoComplete="off" type={dateField ? 'date' : 'text'} />
+              <input
+                {...props}
+                placeholder={
+                  k === 'Localização na planta'
+                    ? 'Ex. Planta 2, galpão B, setor de utilidades'
+                    : undefined
+                }
+                autoComplete="off"
+                type={dateField ? 'date' : 'text'}
+              />
             )}
           </div>
         )
@@ -114,9 +128,11 @@ export function Fields({
 export function Picture({
   logo = false,
   client = false,
+  equipment = false,
   value,
   change,
 }: {
+  equipment?: boolean
   client?: boolean
   logo?: boolean
   value?: string
@@ -146,8 +162,14 @@ export function Picture({
   return (
     <div className="my-4 rounded-xl border border-dashed p-4">
       <label className="text-sm font-semibold">
-        {client ? 'Logotipo do cliente' : logo ? 'Logotipo da emissora' : 'Fotografia'} · PNG/JPEG
-        até 12 MB
+        {equipment
+          ? photo
+          : client
+            ? 'Logotipo do cliente'
+            : logo
+              ? 'Logotipo da emissora'
+              : 'Fotografia'}{' '}
+        · PNG/JPEG até 12 MB
         <input
           className="mt-2 block max-w-full"
           disabled={busy}
@@ -162,7 +184,11 @@ export function Picture({
       </label>
       {value && (
         <>
-          <img className="my-3 max-h-48" alt={logo ? 'Logotipo' : 'Evidência'} src={value} />
+          <img
+            className="my-3 max-h-48"
+            alt={equipment ? photo : logo ? 'Logotipo' : 'Evidência'}
+            src={value}
+          />
           <button className="underline" onClick={() => change('')}>
             Remover imagem
           </button>

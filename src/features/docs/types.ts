@@ -1,3 +1,4 @@
+import { nextDate, validity, photo } from './inspection'
 import { unpack } from './attachments'
 import { documents, stages, valve } from './valve'
 import { local, component } from './engineering'
@@ -24,13 +25,13 @@ export const DOCS_STEPS: DocsStep[] = [
     short: 'Identificação',
     title: 'Identificação do cliente e equipamento',
     description:
-      'Registre o cliente, a unidade e os dados de identificação do equipamento inspecionado.',
+      'Informe o cliente, a unidade, a identificação do ativo e o período da inspeção. Se desejar, inclua uma foto geral para a capa.',
   },
   {
     id: 3,
     slug: 'caracteristicas',
     short: 'Características',
-    title: 'Características técnicas e classificação',
+    title: 'Placa, características técnicas e classificação',
     description:
       'Use a placa e os documentos do equipamento. Informe as condições de operação com pressão, temperatura e unidades.',
   },
@@ -183,6 +184,8 @@ export const groups = [
     'Síntese e restrições',
     'Parecer do profissional habilitado',
     'Recomendações, responsáveis e prazos',
+    nextDate,
+    validity,
     'Próximas inspeções por tipo, data e fundamento',
     'Data de emissão',
     'Signatários e funções',
@@ -247,7 +250,7 @@ export function decode(raw: string, company: boolean): Report {
       if (value === undefined) continue
       if (
         typeof value !== 'string' ||
-        (['imagem', 'logoCliente', 'Foto da válvula'].includes(k) &&
+        (['imagem', 'logoCliente', photo, 'Foto da válvula'].includes(k) &&
           value &&
           !/^data:image\/(jpeg|png);base64,[a-zA-Z0-9+/]+=*$/.test(value))
       )
@@ -268,6 +271,7 @@ export function decode(raw: string, company: boolean): Report {
           ...Object.values(models).flat(),
           'imagem',
           'logoCliente',
+          photo,
           'documentacao',
           ...dossierKeys,
           'Título',

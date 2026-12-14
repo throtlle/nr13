@@ -1,3 +1,11 @@
+import {
+  working,
+  pressureComparison,
+  plateFields,
+  checkDates,
+  rating,
+  validity,
+} from './inspection'
 import { columns, groups, models, type Report, type Section } from './types'
 import { component, reportPoint as point, vessel, params, n } from './engineering'
 
@@ -21,6 +29,7 @@ export const sections: Section[][] = [
 
 // Metadados complementares e entradas usadas apenas quando houver medições.
 const optional = new Set([
+  validity,
   'Modelo',
   'Prontuário, desenhos e histórico',
   'Ano',
@@ -55,6 +64,11 @@ export function review({ fields: f, rows }: Report) {
   const type = f.Equipamento as keyof typeof models
   const model = models[type]
   const keys = groups.map((g, j) => (j === 2 && model ? [...g, ...model.slice(0, -1)] : g))
+  const plate = plateFields(type)
+  if (plate.length) {
+    keys[1] = keys[1].filter((k) => !plate.includes(k))
+    keys[2] = [...plate, working, ...keys[2].filter((k) => !plate.includes(k))]
+  }
   const required = keys.map((list, i) =>
     list.filter((k) => {
       if (
@@ -93,7 +107,20 @@ export function review({ fields: f, rows }: Report) {
     if (!['Sim', 'Não'].includes(f['Doc Prontuário']))
       issues[2].push('Informe se o cliente forneceu o prontuário')
     if (!/^\d{4}$/.test(f.Ano || '') || Number(f.Ano) > new Date().getFullYear())
-      issues[1].push('Confira o ano de fabricação')
+      issues[2].push('Confira o ano de fabricação')
+    if (f[rating] && !(n(f[rating]) > 0 && Number.isFinite(n(f[rating]))))
+      issues[2].push('PMTA de placa deve ser positiva em MPa')
+    if (f[working] && !Number.isFinite(n(f[working])))
+      issues[2].push('Pressão de trabalho inválida em MPa')
+    const check = pressureComparison(f)
+    if (check && check.margin <= 0) {
+      warnings.push(check.text)
+      if (
+        check.margin < 0 &&
+        f['Parecer do profissional habilitado']?.startsWith('Integridade demonstrada')
+      )
+        issues[6].push('Reconciliar parecer com pressão acima da PMTA de placa')
+    }
     if (!/\b(19|20)\d{2}\b/.test(f['Código de projeto e edição'] || ''))
       issues[2].push('Informe o ano de edição do código')
     if (f['Doc Prontuário'] === 'Não')
@@ -132,14 +159,7 @@ export function review({ fields: f, rows }: Report) {
   for (const [i, key] of ['CNPJ da emissora', 'CNPJ do cliente'].entries()) {
     if (f[key]?.trim() && !validCnpj(f[key])) issues[i].push(key + ' inválido')
   }
-  for (const k of ['Início', 'Fim', 'Data de emissão']) {
-    const d = new Date(f[k])
-    if (f[k] && (!Number.isFinite(+d) || d.toISOString().slice(0, 10) !== f[k]))
-      issues[k === 'Data de emissão' ? 6 : 1].push(k + ' inválido')
-  }
-  if (f.Início && f.Fim && f.Início > f.Fim) issues[1].push('Fim anterior ao início')
-  if (f.Fim && f['Data de emissão'] && f['Data de emissão'] < f.Fim)
-    issues[6].push('Emissão anterior ao fim')
+  for (const msg of checkDates(f)) issues[/^(Início|Fim)/.test(msg) ? 1 : 6].push(msg)
   if (type === 'Caldeira' && !rows.Evidências?.length)
     issues[5].push('Fotos do exame interno da caldeira')
   if (

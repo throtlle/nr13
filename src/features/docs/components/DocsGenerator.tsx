@@ -1,3 +1,14 @@
+import {
+  working,
+  pressureComparison,
+  plateFields,
+  dates,
+  nextDate,
+  validity,
+  photo,
+  dateBR,
+  validityText,
+} from '../inspection'
 import { Dossier } from './Dossier'
 import { Memorial } from './Comparison'
 import { Integrity } from './Integrity'
@@ -76,7 +87,14 @@ export function DocsGenerator() {
   const { keys, required, issues, warnings, reference } = review(data)
   const missing = issues.flat().length
   const ready = !missing && approved === data
-  const extra = keys[i]?.filter((k) => !required[i].includes(k)) ?? []
+  const plate = plateFields(f.Equipamento)
+  const pressure = pressureComparison(f)
+  const grouped = (k: string) =>
+    !(i === 2 && plate.length > 0 && k === working) &&
+    k !== 'Prontuário, desenhos e histórico' &&
+    !(i === 2 && plate.includes(k)) &&
+    !(i === 6 && [nextDate, validity].includes(k))
+  const extra = keys[i]?.filter((k) => !required[i].includes(k) && grouped(k)) ?? []
   const dirty = Object.keys(f).length > 0 || Object.values(lists).some((l) => l.length)
   useUnsavedGuard(dirty)
   function go(n: number) {
@@ -87,7 +105,8 @@ export function DocsGenerator() {
       heading?.scrollIntoView({ block: 'start' })
     })
   }
-  const name = f.Título || title
+  const name =
+    f.Título || (f.Equipamento ? title + ' de ' + f.Equipamento.toLocaleLowerCase('pt-BR') : title)
   function files(company: boolean) {
     return (
       <div className="my-4 rounded-xl bg-slate-50 p-4 text-sm">
@@ -297,6 +316,7 @@ export function DocsGenerator() {
                   </span>
                 </button>
               )}
+              {i === 1 && <Picture equipment value={f[photo]} change={(v) => field(photo, v)} />}
               {i === 1 && (
                 <Picture
                   logo
@@ -305,12 +325,45 @@ export function DocsGenerator() {
                   change={(v) => field('logoCliente', v)}
                 />
               )}
-              {i === 2 && model && (
-                <p className="mb-4 rounded-xl bg-navy p-4 text-white">
-                  Confira a placa e o projeto de {f.Equipamento} · {f.Tag}. Use o prontuário para
-                  material e condições de projeto. A PMTA de placa é o limite declarado pelo
-                  fabricante ou pela documentação atualizada.
-                </p>
+              {i === 2 && plate.length > 0 && (
+                <div className="mb-5 rounded-xl border border-petrol/30 bg-slate-50 p-4">
+                  <h3 className="text-xl font-bold text-navy">Dados da placa de identificação</h3>
+                  <p className="my-2 text-sm">
+                    Transcreva os dados de {f.Tag || 'seu equipamento'}. A PMTA é a pressão máxima
+                    de trabalho admissível. Informe o valor em MPa. Se a placa estiver em bar,
+                    divida o valor por 10. O memorial usará esse mesmo valor.
+                  </p>
+                  <Fields keysList={plate} values={f} change={changeField} />
+                  <h4 className="mt-5 mb-2 font-bold text-navy">Condição de operação</h4>
+                  <Fields keysList={[working]} values={f} change={changeField} />
+                  {pressure && (
+                    <p
+                      className={
+                        'mt-2 rounded p-3 text-sm ' +
+                        (pressure.margin <= 0
+                          ? 'bg-orange-100 text-orange-950'
+                          : 'bg-teal-50 text-petrol')
+                      }
+                    >
+                      {pressure.text}
+                    </p>
+                  )}
+                </div>
+              )}
+              {i === 6 && (
+                <div className="mb-5 rounded-xl border border-petrol/30 bg-slate-50 p-4">
+                  <h3 className="text-lg font-bold">Prazos na capa e nas assinaturas</h3>
+                  <p className="my-2 text-sm">
+                    Informe a próxima inspeção prevista pelo profissional responsável. Se o parecer
+                    demonstrar integridade até a próxima inspeção, a validade acompanha essa data.
+                    Nos outros casos, informe o prazo aplicável ou deixe em branco quando não houver
+                    liberação.
+                  </p>
+                  <Fields keysList={[nextDate, validity]} values={f} change={changeField} />
+                  <p className="mt-2 text-sm font-semibold text-petrol">
+                    Validade · {validityText(f)}
+                  </p>
+                </div>
               )}
               {i === 3 && (
                 <div className="my-4 rounded-xl bg-teal-50 p-4">
@@ -392,6 +445,14 @@ export function DocsGenerator() {
               )}
               {i === 2 && model && <QuickTech f={f} change={field} />}
               {i === 5 && (
+                <details className="mb-4 rounded-lg border p-3">
+                  <summary className="cursor-pointer font-semibold text-petrol">
+                    Foto geral para a capa · {f[photo] ? 'incluída' : 'opcional'}
+                  </summary>
+                  <Picture equipment value={f[photo]} change={(v) => field(photo, v)} />
+                </details>
+              )}
+              {i === 5 && (
                 <FileBox title="Evidências adicionais" raw={f.pdf} save={(v) => field('pdf', v)} />
               )}
               <Fields
@@ -400,7 +461,7 @@ export function DocsGenerator() {
                   : i === 0
                     ? ['Título', ...keys[i]]
                     : keys[i]
-                ).filter((k) => k !== 'Prontuário, desenhos e histórico')}
+                ).filter(grouped)}
                 values={f}
                 change={changeField}
                 long={[3, 5, 6].includes(i)}
@@ -426,22 +487,27 @@ export function DocsGenerator() {
                 </details>
               )}
               {i === 2 && model && (
-                <details
-                  open={!guided || f.Equipamento === 'Vaso de pressão'}
-                  className="mt-6 rounded-xl bg-teal-50 p-4"
-                >
+                <details open={false} className="mt-6 rounded-xl bg-teal-50 p-4">
                   <summary className="mb-2 cursor-pointer font-bold">
-                    Parâmetros do memorial
+                    Parâmetros do memorial · para recalcular espessura e pressão
                   </summary>
                   <p className="mb-3">
-                    Preencha apenas os dados aplicáveis. Use a condição corroída e o código da
-                    placa. S e eficiências exigem fonte documental. Reserva zero deve ser explícita.
-                    Apenas pressão interna, sem cargas adicionais. S é a tensão admissível na
-                    temperatura de projeto e E é a eficiência de cada junta. Confirme novamente
-                    esses valores após mudanças de material ou temperatura. A comparação automática
-                    de temperatura considera valores não negativos.
+                    Para comparar somente com a mínima do prontuário, selecione Memorial externo na
+                    etapa Medições. Para recalcular a pressão, informe os dados abaixo. Use a
+                    condição corroída e o código da placa. S e eficiências exigem fonte documental.
+                    Reserva zero deve ser explícita. Apenas pressão interna, sem cargas adicionais.
+                    S é a tensão admissível na temperatura de projeto e E é a eficiência de cada
+                    junta. Confirme novamente esses valores após mudanças de material ou
+                    temperatura. A comparação automática de temperatura considera valores não
+                    negativos.
                   </p>
-                  <Fields keysList={params[f.Equipamento]} values={f} change={changeField} />
+                  <Fields
+                    keysList={params[f.Equipamento].filter(
+                      (k) => !plate.includes(k) && (!plate.length || k !== working),
+                    )}
+                    values={f}
+                    change={changeField}
+                  />
                   <p className="mt-3">{equipment(f)}</p>
                 </details>
               )}
@@ -567,7 +633,7 @@ export function DocsGenerator() {
                     {missing
                       ? 'Minuta · ' + missing + ' pendência(s)'
                       : ready
-                        ? 'Para assinatura profissional'
+                        ? 'Relatório final para assinatura'
                         : 'Revisão profissional'}
                   </p>
                   {reference && (
@@ -648,8 +714,11 @@ export function DocsGenerator() {
                   Incluir memória de cálculo detalhada
                 </label>
                 <p className="my-3 text-sm">
-                  O PDF só tem validade após revisão, assinatura e cumprimento das exigências
-                  aplicáveis. Anexe os certificados indicados.
+                  {ready
+                    ? 'Relatório final para assinatura. A assinatura do responsável técnico e da equipe deve ser coletada após a exportação.'
+                    : missing
+                      ? 'O arquivo sai como minuta enquanto houver pendências. Corrija os itens acima e confirme a revisão para gerar o relatório final.'
+                      : 'Marque a confirmação de revisão acima para baixar o relatório final para assinatura.'}
                 </p>
               </div>
               <article
@@ -665,6 +734,7 @@ export function DocsGenerator() {
               >
                 <div
                   data-cover
+                  data-inspection="true"
                   className="mb-6 rounded-xl border-t-8 border-petrol bg-slate-50 p-6"
                   style={{ breakAfter: 'page' }}
                 >
@@ -681,20 +751,31 @@ export function DocsGenerator() {
                   <p>
                     {f.Equipamento} · {f.Tag} {f.Revisão && '· Rev. ' + f.Revisão}
                   </p>
-                  <b>{ready ? 'PARA ASSINATURA DO PLH' : 'MINUTA • SUJEITA À REVISÃO DO PLH'}</b>
+                  <b>
+                    {ready
+                      ? 'RELATÓRIO FINAL · PARA ASSINATURA DO PLH'
+                      : 'MINUTA • SUJEITA À REVISÃO DO PLH'}
+                  </b>
                   <h2>{f.Cliente}</h2>
                   <p>
                     {f['Unidade e endereço']} · {f['Localização na planta']}
                   </p>
                   <p>
-                    {f['Tipo de inspeção']} · Nº {f['Nº do relatório']} ·{' '}
-                    {f['Data de emissão']?.split('-').reverse().join('/')}
+                    Inspeção {f['Tipo de inspeção']?.toLowerCase()} · Nº {f['Nº do relatório']}
                   </p>
                   <h3>{f['Responsável técnico']}</h3>
                   <p>
                     {f['Título e registro profissional / UF']} · ART{' '}
                     {f['ART / documento de responsabilidade']}
                   </p>
+                  <ReportDates f={f} />
+                  {f[photo] && (
+                    <img
+                      className="mt-4 w-full max-h-64 object-contain"
+                      src={f[photo]}
+                      alt={photo}
+                    />
+                  )}
                 </div>
                 {reference && <p>Referência documental · NR-13, item {reference}</p>}
 
@@ -711,6 +792,10 @@ export function DocsGenerator() {
                       <div key={j}>
                         <h2>{DOCS_STEPS[j].short}</h2>
                         {photos(DOCS_STEPS[j].short)}
+                        {j === 2 && plate.length > 0 && <h3>Dados da placa de identificação</h3>}
+                        {j === 2 && pressure && (
+                          <p data-warning={pressure.margin <= 0}>{pressure.text}</p>
+                        )}
                         {j === 4 && !!lists.Pontos?.length && (
                           <Analysis data={data} compact={!appendix} />
                         )}
@@ -751,7 +836,7 @@ export function DocsGenerator() {
                         {[
                           ...list,
                           ...(appendix && j === 2
-                            ? (params[f.Equipamento] ?? []).filter((k) => f[k])
+                            ? (params[f.Equipamento] ?? []).filter((k) => f[k] && !list.includes(k))
                             : []),
                         ].map((k) => (
                           <div key={k}>
@@ -768,13 +853,13 @@ export function DocsGenerator() {
                                         : 'Tampo direito'
                                       : k}
                                 </strong>{' '}
-                                —{' '}
-                                {['Início', 'Fim', 'Data de emissão'].includes(k)
-                                  ? f[k].split('-').reverse().join('/')
-                                  : f[k]}
+                                — {dates.includes(k) ? f[k].split('-').reverse().join('/') : f[k]}
                               </p>
                             )}
                             {photos(k)}
+                            {j === 2 && plate.length > 0 && k === plate.at(-1) && (
+                              <h3>Serviço e condições de projeto</h3>
+                            )}
                           </div>
                         ))}
                         {sections[j]
@@ -803,7 +888,18 @@ export function DocsGenerator() {
                     ),
                 )}
                 <AttachmentIndex files={attachments} />
-                <h2>Assinaturas</h2>
+                <h2 data-new-page="true" style={{ breakBefore: 'page' }}>
+                  Assinaturas
+                </h2>
+                <p>
+                  {name} · {f.Tag} · Nº {f['Nº do relatório']} · {f['Tipo de inspeção']}
+                </p>
+                <p>
+                  {f.Cliente} · {f['Localização na planta']}
+                </p>
+                <ReportDates f={f} />
+                <p>ART · {f['ART / documento de responsabilidade']}</p>
+                <p>Data da assinatura ____ / ____ / ________</p>
                 <div className="record pt-12">
                   ________________________________
                   <br />
@@ -849,6 +945,20 @@ export function DocsGenerator() {
           </details>
         </div>
       </div>
+    </div>
+  )
+}
+
+function ReportDates({ f }: { f: Record<string, string> }) {
+  return (
+    <div className="my-4 grid gap-2 rounded-lg border border-teal-800/20 bg-white p-3 sm:grid-cols-2">
+      <p data-date="start">Início · {dateBR(f.Início)}</p>
+      <p data-date="end">Término · {dateBR(f.Fim)}</p>
+      <p data-date="issue">Emissão · {dateBR(f['Data de emissão'])}</p>
+      <p data-date="next">Próxima inspeção · {dateBR(f[nextDate])}</p>
+      <p data-date="valid" className="font-semibold sm:col-span-2">
+        Validade do parecer · {validityText(f)}
+      </p>
     </div>
   )
 }

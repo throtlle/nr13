@@ -446,15 +446,6 @@ export function Options({
       {name === 'Ano' && year > 0 && year <= new Date().getFullYear() && (
         <small>Idade aproximada de {new Date().getFullYear() - year} anos</small>
       )}
-      {name.startsWith('Próximas') && (
-        <input
-          aria-label="Data prevista"
-          type="date"
-          onChange={(e) =>
-            change(name, val + ' · ' + e.target.value.split('-').reverse().join('/'))
-          }
-        />
-      )}
     </div>
   )
 }

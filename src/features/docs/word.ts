@@ -12,7 +12,7 @@ export async function word(root: HTMLElement) {
       await node.decode()
       const scale = Math.min(
         590 / node.naturalWidth,
-        (node.alt === 'Logo' ? 85 : 390) / node.naturalHeight,
+        (node.alt === 'Logo' ? 65 : node.closest('[data-cover]') ? 180 : 390) / node.naturalHeight,
         1,
       )
       children.push(
@@ -35,7 +35,9 @@ export async function word(root: HTMLElement) {
         children.push(
           new Paragraph({
             keepNext: heading,
-            spacing: { before: heading ? 230 : 50, after: 60 },
+            spacing: node.closest('[data-cover]')
+              ? { before: heading ? 100 : 30, after: 35 }
+              : { before: heading ? 230 : 50, after: 60 },
             children: [
               new TextRun({
                 text,

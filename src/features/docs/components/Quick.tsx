@@ -33,7 +33,7 @@ export function Quick({
         </button>
       </div>
       <Fields
-        keysList={['Equipamento', 'Tag', 'Cliente', 'Fim']}
+        keysList={['Equipamento', 'Tag', 'Cliente', 'Localização na planta', 'Início', 'Fim']}
         values={data.fields}
         change={field}
       />
